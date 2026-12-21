@@ -20,6 +20,10 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user(),
+                'nav' => fn () => $request->user() ? [
+                    'isSchoolAdmin' => $request->user()->memberships()
+                        ->where('role', 'admin')->where('status', 'active')->exists(),
+                ] : null,
             ],
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),

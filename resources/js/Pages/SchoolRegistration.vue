@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -51,9 +51,19 @@ const docErrors = computed(() =>
     Object.entries(form.errors).filter(([k]) => k.startsWith('documents')).map(([, v]) => v)
 );
 
+const oops = ref(false);
+
 const submit = () =>
     form.post(route('school.register.store'), {
         forceFormData: true,
+        onError: () => {
+            oops.value = false;
+            requestAnimationFrame(() => {
+                oops.value = true;
+                setTimeout(() => (oops.value = false), 700);
+                document.getElementById('form-alert')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        },
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 </script>
@@ -69,7 +79,12 @@ const submit = () =>
                 Pendaftaran akan diperiksa oleh tim SEKOLAH sebelum workspace diaktifkan.
             </p>
 
-            <form @submit.prevent="submit" class="mt-6 space-y-8">
+            <div v-if="form.hasErrors" id="form-alert" :key="Object.keys(form.errors).join()" role="alert"
+                class="alert-pop mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+                Oops, pendaftaran belum bisa dikirim. Ada {{ Object.keys(form.errors).length }} isian yang perlu diperbaiki, lihat tanda merah di bawah.
+            </div>
+
+            <form @submit.prevent="submit" class="mt-6 space-y-8" :class="{ 'shake-x': oops }">
                 <section v-for="s in sections" :key="s.title">
                     <h2 class="mb-3 font-semibold">{{ s.title }}</h2>
                     <div class="grid gap-4 sm:grid-cols-2">

@@ -13,7 +13,13 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                brand: {
+                    50: '#effaf8', 100: '#d3f3ee', 200: '#a8e6dd', 300: '#71d2c7', 400: '#3cb8ac',
+                    500: '#1f9a90', 600: '#167d76', 700: '#14645f', 800: '#134f4c', 900: '#12403e',
+                },
             },
         },
     },
