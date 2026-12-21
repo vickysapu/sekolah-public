@@ -1,10 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 
-const model = defineModel({
-    type: String,
-    required: true,
-});
+const model = defineModel({ type: String, required: true });
 
 const input = ref(null);
 
@@ -19,8 +16,8 @@ defineExpose({ focus: () => input.value.focus() });
 
 <template>
     <input
-        class="rounded-md border-slate-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400"
-        v-model="model"
         ref="input"
+        v-model="model"
+        class="rounded-lg border-slate-300 shadow-sm transition duration-200 hover:border-indigo-300 focus:border-indigo-500 focus:ring-indigo-500 motion-reduce:transition-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400"
     />
 </template>

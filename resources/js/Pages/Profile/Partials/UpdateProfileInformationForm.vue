@@ -6,12 +6,8 @@ import TextInput from '@/Components/TextInput.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 
 defineProps({
-    mustVerifyEmail: {
-        type: Boolean,
-    },
-    status: {
-        type: String,
-    },
+    mustVerifyEmail: { type: Boolean },
+    status: { type: String },
 });
 
 const user = usePage().props.auth.user;
@@ -24,78 +20,47 @@ const form = useForm({
 
 <template>
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">Profile Information</h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                Update your account's profile information and email address.
-            </p>
+        <header class="sm:pr-16">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Informasi profil</h2>
+            <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Perbarui nama dan alamat email akun Anda.</p>
         </header>
 
-        <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-6">
-            <div>
-                <InputLabel for="name" value="Name" />
-
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div v-if="mustVerifyEmail && user.email_verified_at === null">
-                <p class="text-sm mt-2 text-gray-800">
-                    Your email address is unverified.
-                    <Link
-                        :href="route('verification.send')"
-                        method="post"
-                        as="button"
-                        class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                        Click here to re-send the verification email.
-                    </Link>
-                </p>
-
-                <div
-                    v-show="status === 'verification-link-sent'"
-                    class="mt-2 font-medium text-sm text-green-600"
-                >
-                    A new verification link has been sent to your email address.
+        <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <InputLabel for="name" value="Nama" />
+                    <TextInput id="name" type="text" class="mt-1 block w-full" v-model="form.name" required autofocus autocomplete="name" />
+                    <InputError class="mt-2" :message="form.errors.name" />
+                </div>
+                <div>
+                    <InputLabel for="email" value="Email" />
+                    <TextInput id="email" type="email" class="mt-1 block w-full" v-model="form.email" required autocomplete="username" />
+                    <InputError class="mt-2" :message="form.errors.email" />
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Save</PrimaryButton>
+            <div v-if="mustVerifyEmail && user.email_verified_at === null" class="rounded-xl bg-amber-50 p-4">
+                <p class="text-sm text-amber-800">
+                    Email Anda belum diverifikasi.
+                    <Link :href="route('verification.send')" method="post" as="button" class="font-semibold underline">
+                        Kirim ulang email verifikasi
+                    </Link>
+                </p>
+                <p v-show="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-700">
+                    Tautan verifikasi baru sudah dikirim ke email Anda.
+                </p>
+            </div>
 
+            <div class="flex items-center justify-end gap-4 border-t border-slate-100 dark:border-slate-700 pt-5">
                 <Transition
-                    enter-active-class="transition ease-in-out"
-                    enter-from-class="opacity-0"
-                    leave-active-class="transition ease-in-out"
+                    enter-active-class="transition duration-300 ease-out"
+                    enter-from-class="translate-x-4 opacity-0"
+                    leave-active-class="transition duration-300"
                     leave-to-class="opacity-0"
                 >
-                    <p v-if="form.recentlySuccessful" class="text-sm text-gray-600">Saved.</p>
+                    <p v-if="form.recentlySuccessful" role="status" class="text-sm font-semibold text-indigo-700">✓ Tersimpan</p>
                 </Transition>
+                <PrimaryButton :disabled="form.processing">{{ form.processing ? 'Menyimpan...' : 'Simpan' }}</PrimaryButton>
             </div>
         </form>
     </section>

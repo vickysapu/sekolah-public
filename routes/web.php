@@ -3,11 +3,13 @@
 use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\Admin\SchoolReviewController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\School\AcademicController;
 use App\Http\Controllers\School\AccountController;
 use App\Http\Controllers\School\AccountImportController;
 use App\Http\Controllers\School\AuditController;
 use App\Http\Controllers\School\GuardianController;
 use App\Http\Controllers\School\MemberProfileController;
+use App\Http\Controllers\School\PeopleController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\SchoolRegistrationController;
 use App\Http\Controllers\SchoolSelectController;
@@ -80,6 +82,14 @@ Route::middleware(['auth', 'verified', 'school'])->prefix('sekolah')->name('scho
     Route::post('/wali', [GuardianController::class, 'store'])->middleware(['permission:guardians.manage', 'throttle:60,1'])->name('guardians.store');
     Route::post('/wali/{id}/verifikasi', [GuardianController::class, 'verify'])->whereNumber('id')->middleware('permission:guardians.manage')->name('guardians.verify');
     Route::post('/wali/{id}/cabut', [GuardianController::class, 'revoke'])->whereNumber('id')->middleware('permission:guardians.manage')->name('guardians.revoke');
+
+    Route::get('/akademik', [AcademicController::class, 'index'])->middleware('permission:academic.view')->name('academic.index');
+    Route::post('/akademik/semester', [AcademicController::class, 'storeTerm'])->middleware('permission:academic.manage')->name('academic.terms.store');
+    Route::post('/akademik/semester/{id}/aktifkan', [AcademicController::class, 'activateTerm'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.terms.activate');
+    Route::post('/akademik/semester/{id}/tutup', [AcademicController::class, 'closeTerm'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.terms.close');
+    Route::post('/akademik/kelas', [AcademicController::class, 'storeClassroom'])->middleware('permission:academic.manage')->name('academic.classrooms.store');
+    Route::post('/akademik/mapel', [AcademicController::class, 'storeSubject'])->middleware('permission:academic.manage')->name('academic.subjects.store');
+    Route::post('/akademik/kelas/{id}/mapel', [AcademicController::class, 'assign'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.assign');
 });
 
 // Super Admin
