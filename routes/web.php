@@ -194,4 +194,6 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
         ->whereNumber('index')->name('schools.document');
 });
 
+require __DIR__.'/permissions.php';
+require __DIR__.'/data_master.php';
 require __DIR__.'/auth.php';

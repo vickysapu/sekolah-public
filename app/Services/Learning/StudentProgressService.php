@@ -11,53 +11,51 @@ use App\Models\StudentGrade;
 
 class StudentProgressService
 {
-    public function summaryForStudent(SchoolMember $student): array
+    /** Batas saran meninjau ulang. Sesuaikan dengan KKM/kebijakan sekolah. */
+    public const REVIEW_BELOW = 75;
+
+    public function summaryForStudent(SchoolMember $student, ?int $teacherMemberId = null): array
     {
         $classIds = ClassroomEnrollment::where('student_member_id', $student->id)
-            ->where('status', 'active')
-            ->pluck('classroom_id')
-            ->all();
+            ->where('status', 'active')->pluck('classroom_id')->all();
 
         $classSubjects = ClassSubject::with('subject:id,code,name')
             ->whereIn('classroom_id', $classIds ?: [-1])
+            ->when($teacherMemberId, fn ($q) => $q->where('teacher_member_id', $teacherMemberId))
             ->get();
 
-        $items = [];
-        foreach ($classSubjects as $cs) {
+        return $classSubjects->map(function ($cs) use ($student) {
             $grades = StudentGrade::where('student_member_id', $student->id)
                 ->where('is_published', true)
                 ->whereHas('component', fn ($q) => $q->where('class_subject_id', $cs->id))
                 ->pluck('score');
 
-            $submissionsCount = AssignmentSubmission::where('student_member_id', $student->id)
+            $submissions = AssignmentSubmission::where('student_member_id', $student->id)
                 ->whereHas('assignment', fn ($q) => $q->where('class_subject_id', $cs->id))
                 ->count();
 
-            $examAvg = ExamAttempt::where('student_member_id', $student->id)
-                ->whereIn('status', ['submitted', 'graded'])
+            $examPoints = ExamAttempt::where('student_member_id', $student->id)
+                ->where('status', 'graded')
                 ->whereHas('exam', fn ($q) => $q->where('class_subject_id', $cs->id)->where('publish_results', true))
                 ->avg('total_score');
 
-            $hasData = $grades->isNotEmpty() || $submissionsCount > 0 || $examAvg !== null;
-            $avgGrade = $grades->isNotEmpty() ? round((float) $grades->avg(), 2) : null;
+            $average = $grades->isNotEmpty() ? round((float) $grades->avg(), 2) : null;
 
-            $recommendation = ! $hasData
-                ? 'Belum ada data penilaian; lanjutkan mengikuti materi dan tugas kelas.'
-                : ($avgGrade !== null && $avgGrade < 75
-                    ? 'Disarankan meninjau ulang materi dan latihan pada mata pelajaran ini bersama guru.'
-                    : 'Progres belajar berjalan baik berdasarkan data penilaian yang tersedia.');
+            $recommendation = match (true) {
+                $average === null => 'Belum ada nilai terbit, jadi belum ada saran.',
+                $average < self::REVIEW_BELOW => "Rata-rata nilai {$average}, di bawah ".self::REVIEW_BELOW.'. Tinjau ulang materi bersama guru.',
+                default => "Rata-rata nilai {$average}. Pertahankan dan lanjutkan latihan.",
+            };
 
-            $items[] = [
+            return [
                 'subject_id' => $cs->subject->id,
                 'subject_name' => $cs->subject->name,
-                'status_label' => $hasData ? 'data_tersedia' : 'belum_ada_data',
-                'average_grade' => $avgGrade,
-                'submissions_count' => $submissionsCount,
-                'exam_average' => $examAvg !== null ? round((float) $examAvg, 2) : null,
+                'average_grade' => $average,
+                'grades_count' => $grades->count(),
+                'submissions_count' => $submissions,
+                'exam_points' => $examPoints !== null ? round((float) $examPoints, 2) : null,
                 'recommendation' => $recommendation,
             ];
-        }
-
-        return $items;
+        })->values()->all();
     }
 }

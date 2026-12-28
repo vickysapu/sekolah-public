@@ -12,6 +12,11 @@ class ClassSubject extends Model
 
     protected $fillable = ['classroom_id', 'subject_id'];
 
+    public function classroom(): BelongsTo
+    {
+        return $this->belongsTo(Classroom::class);
+    }
+
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);
