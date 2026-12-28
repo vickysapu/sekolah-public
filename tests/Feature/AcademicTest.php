@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\AcademicEvent;
 use App\Models\AcademicTerm;
 use App\Models\AuditLog;
 use App\Models\ClassSubject;
 use App\Models\Classroom;
+use App\Models\ClassroomEnrollment;
 use App\Models\School;
 use App\Models\SchoolMember;
 use App\Models\Subject;
@@ -188,6 +190,7 @@ it('admin sekolah A tidak bisa mengubah data akademik sekolah B', function () {
     [$b, $adminB] = sekolahAk();
     termAk($adminB); kelasAk($adminB); mapelAk($adminB);
     $milikB = ids($b);
+    $this->flushSession();
     mapelAk($adminA, 'IPA', 'IPA');
     $mapelA = ids($a)['subject'];
 
@@ -222,4 +225,78 @@ it('halaman akademik menampilkan data sekolah sendiri saja', function () {
     $this->flushSession();
     $this->actingAs($adminA)->get(route('school.academic.index'))->assertOk()
         ->assertInertia(fn ($p) => $p->has('terms', 1)->where('terms.0.year_name', '2026/2027'));
+});
+
+it('kalender akademik: admin membuat dan menghapus agenda, tahun tertutup mengunci', function () {
+    [$school, $admin] = sekolahAk();
+    termAk($admin);
+
+    $this->actingAs($admin)->post(route('school.academic.events.store'), [
+        'year_name' => '2026/2027',
+        'title' => 'Libur Awal Tahun',
+        'type' => 'holiday',
+        'starts_on' => '2026-08-17',
+        'ends_on' => '2026-08-17',
+    ])->assertSessionHasNoErrors();
+
+    $event = AcademicEvent::withoutGlobalScopes()->first();
+    expect($event->school_id)->toBe($school->id)->and($event->type)->toBe('holiday');
+    expect(AuditLog::where('action', 'academic.event_created')->exists())->toBeTrue();
+
+    $t = AcademicTerm::withoutGlobalScopes()->first();
+    $this->actingAs($admin)->post(route('school.academic.terms.activate', $t->id));
+    $this->actingAs($admin)->post(route('school.academic.terms.close', $t->id));
+
+    $this->actingAs($admin)->delete(route('school.academic.events.destroy', $event->id))->assertSessionHasErrors('event');
+    expect(AcademicEvent::withoutGlobalScopes()->count())->toBe(1);
+});
+
+it('keanggotaan siswa: pendaftaran, penolakan ganda, dan riwayat pindah kelas tanpa menimpa data lama', function () {
+    [$school, $admin] = sekolahAk();
+    [$lain] = sekolahAk();
+    termAk($admin);
+    kelasAk($admin, ['name' => '7A', 'grade' => '7']);
+    kelasAk($admin, ['name' => '7B', 'grade' => '7']);
+    $c7A = Classroom::withoutGlobalScopes()->where('name', '7A')->first();
+    $c7B = Classroom::withoutGlobalScopes()->where('name', '7B')->first();
+
+    $siswa = anggotaAk($school, 'student');
+    $guru = anggotaAk($school, 'teacher');
+    $siswaLain = anggotaAk($lain, 'student');
+
+    // Guru atau siswa sekolah lain ditolak
+    $this->actingAs($admin)->post(route('school.academic.enroll', $c7A->id), [
+        'student_member_id' => $guru->id, 'joined_on' => '2026-07-15',
+    ])->assertSessionHasErrors('student_member_id');
+
+    $this->actingAs($admin)->post(route('school.academic.enroll', $c7A->id), [
+        'student_member_id' => $siswaLain->id, 'joined_on' => '2026-07-15',
+    ])->assertSessionHasErrors('student_member_id');
+
+    // Daftar ke 7A
+    $this->actingAs($admin)->post(route('school.academic.enroll', $c7A->id), [
+        'student_member_id' => $siswa->id, 'joined_on' => '2026-07-15',
+    ])->assertSessionHasNoErrors();
+
+    // Daftar ganda di tahun ajaran sama ditolak
+    $this->actingAs($admin)->post(route('school.academic.enroll', $c7B->id), [
+        'student_member_id' => $siswa->id, 'joined_on' => '2026-07-16',
+    ])->assertSessionHasErrors('student_member_id');
+
+    $en = ClassroomEnrollment::withoutGlobalScopes()->first();
+
+    // Pindah kelas ke 7B
+    $this->actingAs($admin)->post(route('school.academic.transfer', $en->id), [
+        'target_classroom_id' => $c7B->id,
+        'transfer_date' => '2026-08-01',
+        'note' => 'Penyesuaian rombel',
+    ])->assertSessionHasNoErrors();
+
+    expect($en->fresh()->status)->toBe('transferred')
+        ->and($en->fresh()->left_on->toDateString())->toBe('2026-08-01');
+
+    $baru = ClassroomEnrollment::withoutGlobalScopes()->where('status', 'active')->first();
+    expect($baru->classroom_id)->toBe($c7B->id)
+        ->and($baru->joined_on->toDateString())->toBe('2026-08-01');
+    expect(ClassroomEnrollment::withoutGlobalScopes()->count())->toBe(2);
 });

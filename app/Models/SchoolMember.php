@@ -10,6 +10,7 @@ class SchoolMember extends Model
     public const ROLES = ['admin', 'teacher', 'student', 'parent'];
 
     protected $fillable = ['user_id', 'role', 'nis', 'status', 'nisn', 'profile'];
+    protected $attributes = ['status' => 'active'];
     protected $casts = ['profile' => 'array'];
 
     public function school(): BelongsTo

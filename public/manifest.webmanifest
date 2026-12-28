@@ -1,0 +1,9 @@
+{
+    "name": "SEKOLAH — Smart Digital Learning",
+    "short_name": "SEKOLAH",
+    "start_url": "/dashboard",
+    "display": "standalone",
+    "background_color": "#f8fafc",
+    "theme_color": "#4f46e5",
+    "lang": "id"
+}

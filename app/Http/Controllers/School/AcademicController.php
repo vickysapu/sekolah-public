@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\School;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicEvent;
 use App\Models\AcademicTerm;
 use App\Models\Classroom;
+use App\Models\ClassroomEnrollment;
 use App\Models\SchoolMember;
 use App\Models\Subject;
 use App\Services\Academic\AcademicService;
@@ -17,7 +19,11 @@ class AcademicController extends Controller
 {
     public function index(AcademicService $service)
     {
-        $classrooms = Classroom::with(['classSubjects.subject:id,name', 'classSubjects.teacher.user:id,name'])
+        $classrooms = Classroom::with([
+            'classSubjects.subject:id,name',
+            'classSubjects.teacher.user:id,name',
+        ])
+            ->withCount(['enrollments as active_students_count' => fn ($q) => $q->where('status', 'active')])
             ->orderByDesc('year_name')->orderBy('name')->limit(200)->get()
             ->map(fn ($c) => [
                 'id' => $c->id,
@@ -25,6 +31,7 @@ class AcademicController extends Controller
                 'name' => $c->name,
                 'grade' => $c->grade,
                 'locked' => $service->yearClosed($c->year_name),
+                'active_students_count' => $c->active_students_count,
                 'assignments' => $c->classSubjects->map(fn ($l) => [
                     'id' => $l->id,
                     'subject' => $l->subject->name,
@@ -44,6 +51,35 @@ class AcademicController extends Controller
                 ->where('role', 'teacher')->where('status', 'active')
                 ->with('user:id,name')->limit(500)->get()
                 ->map(fn ($m) => ['id' => $m->id, 'name' => $m->user->name]),
+            'students' => SchoolMember::where('school_id', Tenant::id())
+                ->where('role', 'student')->where('status', 'active')
+                ->with('user:id,name')->limit(500)->get()
+                ->map(fn ($m) => ['id' => $m->id, 'name' => $m->user->name, 'nis' => $m->nis]),
+            'events' => AcademicEvent::orderByDesc('starts_on')->limit(200)->get()->map(fn ($e) => [
+                'id' => $e->id,
+                'year_name' => $e->year_name,
+                'title' => $e->title,
+                'type' => $e->type,
+                'starts_on' => $e->starts_on->toDateString(),
+                'ends_on' => $e->ends_on->toDateString(),
+                'description' => $e->description,
+                'locked' => $service->yearClosed($e->year_name),
+            ]),
+            'enrollments' => ClassroomEnrollment::with(['classroom:id,name,year_name', 'student.user:id,name'])
+                ->orderByDesc('id')->limit(300)->get()
+                ->map(fn ($en) => [
+                    'id' => $en->id,
+                    'year_name' => $en->year_name,
+                    'classroom_id' => $en->classroom_id,
+                    'classroom_name' => $en->classroom->name,
+                    'student_name' => $en->student->user->name,
+                    'student_nis' => $en->student->nis,
+                    'status' => $en->status,
+                    'joined_on' => $en->joined_on->toDateString(),
+                    'left_on' => $en->left_on?->toDateString(),
+                    'note' => $en->note,
+                    'locked' => $service->yearClosed($en->year_name),
+                ]),
         ]);
     }
 
@@ -118,5 +154,54 @@ class AcademicController extends Controller
         $service->assign($id, $data['subject_id'], $data['teacher_member_id'] ?? null);
 
         return back()->with('status', 'Penugasan disimpan.');
+    }
+
+    public function storeEvent(Request $request, AcademicService $service)
+    {
+        $data = $request->validate([
+            'year_name' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
+            'title' => ['required', 'string', 'max:150'],
+            'type' => ['required', Rule::in(AcademicEvent::TYPES)],
+            'starts_on' => ['required', 'date_format:Y-m-d'],
+            'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $service->createEvent($data, $request->user()->id);
+
+        return back()->with('status', 'Agenda kalender akademik ditambahkan.');
+    }
+
+    public function destroyEvent(int $id, AcademicService $service)
+    {
+        $service->deleteEvent($id);
+
+        return back()->with('status', 'Agenda kalender akademik dihapus.');
+    }
+
+    public function enrollStudent(int $id, Request $request, AcademicService $service)
+    {
+        $data = $request->validate([
+            'student_member_id' => ['required', 'integer'],
+            'joined_on' => ['required', 'date_format:Y-m-d'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $service->enrollStudent($id, $data['student_member_id'], $data['joined_on'], $data['note'] ?? null, $request->user()->id);
+
+        return back()->with('status', 'Siswa dimasukkan ke kelas.');
+    }
+
+    public function transferStudent(int $id, Request $request, AcademicService $service)
+    {
+        $data = $request->validate([
+            'target_classroom_id' => ['required', 'integer'],
+            'transfer_date' => ['required', 'date_format:Y-m-d'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $service->transferStudent($id, $data['target_classroom_id'], $data['transfer_date'], $data['note'] ?? null, $request->user()->id);
+
+        return back()->with('status', 'Siswa dipindahkan ke kelas baru.');
     }
 }

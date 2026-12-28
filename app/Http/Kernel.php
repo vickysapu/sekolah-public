@@ -21,6 +21,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        \App\Http\Middleware\SecurityHeaders::class,
     ];
 
     /**
@@ -69,5 +70,6 @@ class Kernel extends HttpKernel
         'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         'school.role' => \App\Http\Middleware\EnsureSchoolRole::class,
         'permission' => \App\Http\Middleware\EnsurePermission::class,
+        'school_api' => \App\Http\Middleware\AuthenticateSchoolApiKey::class,
     ];
 }

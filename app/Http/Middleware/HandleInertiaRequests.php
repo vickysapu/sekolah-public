@@ -23,6 +23,7 @@ class HandleInertiaRequests extends Middleware
                 'nav' => fn () => $request->user() ? [
                     'isSchoolAdmin' => $request->user()->memberships()
                         ->where('role', 'admin')->where('status', 'active')->exists(),
+                    'role' => $request->attributes->get('membership')?->role,
                 ] : null,
             ],
             'flash' => [
