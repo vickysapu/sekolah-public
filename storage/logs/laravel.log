@@ -171,3 +171,600 @@
 #82 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(99): {closure}()
 #83 {main}
 "} 
+[2026-12-29 15:11:15] local.ERROR: require(C:\Users\INIXINDO\Documents\vicky\sekolah\routes/roles.php): Failed to open stream: No such file or directory {"exception":"[object] (ErrorException(code: 0): require(C:\\Users\\INIXINDO\\Documents\\vicky\\sekolah\\routes/roles.php): Failed to open stream: No such file or directory at C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php:35)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php(255): Illuminate/Foundation/Bootstrap/HandleExceptions->handleError(2, 'require(C://User...', 'C://Users//INIXIN...', 35)
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php(35): Illuminate/Foundation/Bootstrap/HandleExceptions->Illuminate/Foundation/Bootstrap/{closure}(2, 'require(C://User...', 'C://Users//INIXIN...', 35)
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php(35): require('C://Users//INIXIN...')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(511): Illuminate/Routing/RouteFileRegistrar->register('C://Users//INIXIN...')
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(465): Illuminate/Routing/Router->loadRoutes('C://Users//INIXIN...')
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteRegistrar.php(194): Illuminate/Routing/Router->group(Array, 'C://Users//INIXIN...')
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Providers/RouteServiceProvider.php(22): Illuminate/Routing/RouteRegistrar->group('C://Users//INIXIN...')
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App/Providers/RouteServiceProvider->App/Providers/{closure}()
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Util.php(41): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(81): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Object(Closure), Object(Closure))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Container.php(662): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Object(Closure), Array, NULL)
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php(120): Illuminate/Container/Container->call(Object(Closure))
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php(45): Illuminate/Foundation/Support/Providers/RouteServiceProvider->loadRoutes()
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Illuminate/Foundation/Support/Providers/RouteServiceProvider->Illuminate/Foundation/Support/Providers/{closure}()
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Util.php(41): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(81): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Object(Closure), Object(Closure))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Container.php(662): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Object(Closure), Array, NULL)
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php(119): Illuminate/Container/Container->call(Object(Closure))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1062): Illuminate/Support/ServiceProvider->callBootedCallbacks()
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1040): Illuminate/Foundation/Application->bootProvider(Object(App/Providers/RouteServiceProvider))
+#22 [internal function]: Illuminate/Foundation/Application->Illuminate/Foundation/{closure}(Object(App/Providers/RouteServiceProvider), 27)
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1039): array_walk(Array, Object(Closure))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/BootProviders.php(17): Illuminate/Foundation/Application->boot()
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(286): Illuminate/Foundation/Bootstrap/BootProviders->bootstrap(Object(Illuminate/Foundation/Application))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(480): Illuminate/Foundation/Application->bootstrapWith(Array)
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(201): Illuminate/Foundation/Console/Kernel->bootstrap()
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/artisan(35): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#29 {main}
+"} 
+[2026-12-29 15:11:16] local.ERROR: require(C:\Users\INIXINDO\Documents\vicky\sekolah\routes/roles.php): Failed to open stream: No such file or directory {"exception":"[object] (ErrorException(code: 0): require(C:\\Users\\INIXINDO\\Documents\\vicky\\sekolah\\routes/roles.php): Failed to open stream: No such file or directory at C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php:35)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php(255): Illuminate/Foundation/Bootstrap/HandleExceptions->handleError(2, 'require(C://User...', 'C://Users//INIXIN...', 35)
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php(35): Illuminate/Foundation/Bootstrap/HandleExceptions->Illuminate/Foundation/Bootstrap/{closure}(2, 'require(C://User...', 'C://Users//INIXIN...', 35)
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteFileRegistrar.php(35): require('C://Users//INIXIN...')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(511): Illuminate/Routing/RouteFileRegistrar->register('C://Users//INIXIN...')
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(465): Illuminate/Routing/Router->loadRoutes('C://Users//INIXIN...')
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/RouteRegistrar.php(194): Illuminate/Routing/Router->group(Array, 'C://Users//INIXIN...')
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Providers/RouteServiceProvider.php(22): Illuminate/Routing/RouteRegistrar->group('C://Users//INIXIN...')
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App/Providers/RouteServiceProvider->App/Providers/{closure}()
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Util.php(41): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(81): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Object(Closure), Object(Closure))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Container.php(662): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Object(Closure), Array, NULL)
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php(120): Illuminate/Container/Container->call(Object(Closure))
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php(45): Illuminate/Foundation/Support/Providers/RouteServiceProvider->loadRoutes()
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Illuminate/Foundation/Support/Providers/RouteServiceProvider->Illuminate/Foundation/Support/Providers/{closure}()
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Util.php(41): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(81): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Object(Closure), Object(Closure))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Container/Container.php(662): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Object(Closure), Array, NULL)
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php(119): Illuminate/Container/Container->call(Object(Closure))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1062): Illuminate/Support/ServiceProvider->callBootedCallbacks()
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1040): Illuminate/Foundation/Application->bootProvider(Object(App/Providers/RouteServiceProvider))
+#22 [internal function]: Illuminate/Foundation/Application->Illuminate/Foundation/{closure}(Object(App/Providers/RouteServiceProvider), 27)
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1039): array_walk(Array, Object(Closure))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/BootProviders.php(17): Illuminate/Foundation/Application->boot()
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(286): Illuminate/Foundation/Bootstrap/BootProviders->bootstrap(Object(Illuminate/Foundation/Application))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(480): Illuminate/Foundation/Application->bootstrapWith(Array)
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(201): Illuminate/Foundation/Console/Kernel->bootstrap()
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/artisan(35): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#29 {main}
+"} 
+[2026-12-29 15:13:35] testing.ERROR: Undefined constant App\Support\Permissions::EDITABLE_ROLES {"userId":170,"exception":"[object] (Error(code: 0): Undefined constant App\\Support\\Permissions::EDITABLE_ROLES at C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Controllers/School/PermissionController.php:39)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App/Http/Controllers/School/PermissionController->update(Object(Illuminate/Http/Request))
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate/Routing/Controller->callAction('update', Array)
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(259): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/School/PermissionController), 'update')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(205): Illuminate/Routing/Route->runController()
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(806): Illuminate/Routing/Route->run()
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/EnsurePermission.php(19): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/EnsurePermission->handle(Object(Illuminate/Http/Request), Object(Closure), 'permissions.man...')
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SetCurrentSchool.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SetCurrentSchool->handle(Object(Illuminate/Http/Request), Object(Closure))
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/EnsureEmailIsVerified->handle(Object(Illuminate/Http/Request), Object(Closure))
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(20): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate/Http/Request), Object(Closure))
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Middleware.php(87): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Inertia/Middleware->handle(Object(Illuminate/Http/Request), Object(Closure))
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(57): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/Authenticate->handle(Object(Illuminate/Http/Request), Object(Closure))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/VerifyCsrfToken.php(78): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/VerifyCsrfToken->handle(Object(Illuminate/Http/Request), Object(Closure))
+#22 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/View/Middleware/ShareErrorsFromSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(121): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(64): Illuminate/Session/Middleware/StartSession->handleStatefulRequest(Object(Illuminate/Http/Request), Object(Illuminate/Session/Store), Object(Closure))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Session/Middleware/StartSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(67): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/EncryptCookies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#32 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#33 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(784): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#34 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(748): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#35 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(737): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#36 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#37 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#38 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SecurityHeaders.php(13): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SecurityHeaders->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#43 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#44 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(40): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#45 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#46 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#47 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#48 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(99): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#49 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#50 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#52 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(39): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#53 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#54 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#55 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#56 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#57 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(585): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#58 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(405): Illuminate/Foundation/Testing/TestCase->call('PUT', 'http://localhos...', Array, Array, Array, Array)
+#59 C:/Users/INIXINDO/Documents/vicky/sekolah/tests/Feature/PermissionSettingsTest.php(22): Illuminate/Foundation/Testing/TestCase->put('http://localhos...', Array)
+#60 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(110): P/Tests/Feature/PermissionSettingsTest->{closure}()
+#61 [internal function]: P/Tests/Feature/PermissionSettingsTest->Pest/Factories/{closure}()
+#62 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): call_user_func_array(Object(Closure), Array)
+#63 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Support/ExceptionTrace.php(26): P/Tests/Feature/PermissionSettingsTest->Pest/Concerns/{closure}()
+#64 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): Pest/Support/ExceptionTrace::ensure(Object(Closure))
+#65 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(256): P/Tests/Feature/PermissionSettingsTest->__callClosure(Object(Closure), Array)
+#66 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(197) : eval()'d code(26): P/Tests/Feature/PermissionSettingsTest->__runTest(Object(Closure))
+#67 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(1548): P/Tests/Feature/PermissionSettingsTest->__pest_evaluable_it_admin_mencabut_hak_akses_guru_dan_hanya_berlaku_di_sekolahnya()
+#68 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(686): PHPUnit/Framework/TestCase->runTest()
+#69 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestRunner.php(106): PHPUnit/Framework/TestCase->runBare()
+#70 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(516): PHPUnit/Framework/TestRunner->run(Object(P/Tests/Feature/PermissionSettingsTest))
+#71 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestCase->run()
+#72 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#73 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#74 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit/Framework/TestSuite->run()
+#75 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/Application.php(204): PHPUnit/TextUI/TestRunner->run(Object(PHPUnit/TextUI/Configuration/Configuration), Object(PHPUnit/Runner/ResultCache/DefaultResultCache), Object(PHPUnit/Framework/TestSuite))
+#76 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Kernel.php(103): PHPUnit/TextUI/Application->run(Array)
+#77 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(91): Pest/Kernel->handle(Array, Array)
+#78 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(99): {closure}()
+#79 {main}
+"} 
+[2026-12-29 15:13:38] testing.ERROR: Undefined constant App\Support\Permissions::EDITABLE_ROLES {"userId":173,"exception":"[object] (Error(code: 0): Undefined constant App\\Support\\Permissions::EDITABLE_ROLES at C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Controllers/School/PermissionController.php:39)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App/Http/Controllers/School/PermissionController->update(Object(Illuminate/Http/Request))
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate/Routing/Controller->callAction('update', Array)
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(259): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/School/PermissionController), 'update')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(205): Illuminate/Routing/Route->runController()
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(806): Illuminate/Routing/Route->run()
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/EnsurePermission.php(19): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/EnsurePermission->handle(Object(Illuminate/Http/Request), Object(Closure), 'permissions.man...')
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SetCurrentSchool.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SetCurrentSchool->handle(Object(Illuminate/Http/Request), Object(Closure))
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/EnsureEmailIsVerified->handle(Object(Illuminate/Http/Request), Object(Closure))
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(20): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate/Http/Request), Object(Closure))
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Middleware.php(87): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Inertia/Middleware->handle(Object(Illuminate/Http/Request), Object(Closure))
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(57): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/Authenticate->handle(Object(Illuminate/Http/Request), Object(Closure))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/VerifyCsrfToken.php(78): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/VerifyCsrfToken->handle(Object(Illuminate/Http/Request), Object(Closure))
+#22 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/View/Middleware/ShareErrorsFromSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(121): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(64): Illuminate/Session/Middleware/StartSession->handleStatefulRequest(Object(Illuminate/Http/Request), Object(Illuminate/Session/Store), Object(Closure))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Session/Middleware/StartSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(67): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/EncryptCookies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#32 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#33 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(784): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#34 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(748): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#35 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(737): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#36 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#37 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#38 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SecurityHeaders.php(13): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SecurityHeaders->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#43 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#44 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(40): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#45 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#46 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#47 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#48 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(99): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#49 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#50 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#52 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(39): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#53 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#54 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#55 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#56 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#57 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(585): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#58 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(405): Illuminate/Foundation/Testing/TestCase->call('PUT', 'http://localhos...', Array, Array, Array, Array)
+#59 C:/Users/INIXINDO/Documents/vicky/sekolah/tests/Feature/PermissionSettingsTest.php(38): Illuminate/Foundation/Testing/TestCase->put('http://localhos...', Array)
+#60 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(110): P/Tests/Feature/PermissionSettingsTest->{closure}()
+#61 [internal function]: P/Tests/Feature/PermissionSettingsTest->Pest/Factories/{closure}()
+#62 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): call_user_func_array(Object(Closure), Array)
+#63 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Support/ExceptionTrace.php(26): P/Tests/Feature/PermissionSettingsTest->Pest/Concerns/{closure}()
+#64 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): Pest/Support/ExceptionTrace::ensure(Object(Closure))
+#65 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(256): P/Tests/Feature/PermissionSettingsTest->__callClosure(Object(Closure), Array)
+#66 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(197) : eval()'d code(41): P/Tests/Feature/PermissionSettingsTest->__runTest(Object(Closure))
+#67 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(1548): P/Tests/Feature/PermissionSettingsTest->__pest_evaluable_it_hak_sensitif_tidak_bisa_diberikan_dan_non_admin_tidak_bisa_membuka_halaman()
+#68 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(686): PHPUnit/Framework/TestCase->runTest()
+#69 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestRunner.php(106): PHPUnit/Framework/TestCase->runBare()
+#70 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(516): PHPUnit/Framework/TestRunner->run(Object(P/Tests/Feature/PermissionSettingsTest))
+#71 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestCase->run()
+#72 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#73 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#74 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit/Framework/TestSuite->run()
+#75 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/Application.php(204): PHPUnit/TextUI/TestRunner->run(Object(PHPUnit/TextUI/Configuration/Configuration), Object(PHPUnit/Runner/ResultCache/DefaultResultCache), Object(PHPUnit/Framework/TestSuite))
+#76 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Kernel.php(103): PHPUnit/TextUI/Application->run(Array)
+#77 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(91): Pest/Kernel->handle(Array, Array)
+#78 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(99): {closure}()
+#79 {main}
+"} 
+[2026-12-29 15:13:39] testing.ERROR: Unable to locate file in Vite manifest: resources/js/Pages/School/Roles/Index.vue. {"view":{"view":"C:\\Users\\INIXINDO\\Documents\\vicky\\sekolah\\resources\\views\\app.blade.php","data":{"errors":"<pre class=sf-dump id=sf-dump-1749866664 data-indent-pad=\"  \"><span class=sf-dump-note>Illuminate\\Support\\ViewErrorBag</span> {<a class=sf-dump-ref>#11312</a><samp data-depth=1 class=sf-dump-expanded>
+  #<span class=sf-dump-protected title=\"Protected property\">bags</span>: []
+</samp>}
+</pre><script>Sfdump(\"sf-dump-1749866664\", {\"maxDepth\":3,\"maxStringLength\":160})</script>
+","page":"<pre class=sf-dump id=sf-dump-42710280 data-indent-pad=\"  \"><span class=sf-dump-note>array:4</span> [<samp data-depth=1 class=sf-dump-expanded>
+  \"<span class=sf-dump-key>component</span>\" => \"<span class=sf-dump-str title=\"18 characters\">School/Roles/Index</span>\"
+  \"<span class=sf-dump-key>props</span>\" => <span class=sf-dump-note>array:8</span> [<samp data-depth=2 class=sf-dump-compact>
+    \"<span class=sf-dump-key>errors</span>\" => {<a class=sf-dump-ref>#10016</a>}
+    \"<span class=sf-dump-key>auth</span>\" => <span class=sf-dump-note>array:2</span> [<samp data-depth=3 class=sf-dump-compact>
+      \"<span class=sf-dump-key>user</span>\" => <span class=sf-dump-note>array:8</span> [ &#8230;8]
+      \"<span class=sf-dump-key>nav</span>\" => <span class=sf-dump-note>array:3</span> [ &#8230;3]
+    </samp>]
+    \"<span class=sf-dump-key>flash</span>\" => <span class=sf-dump-note>array:1</span> [<samp data-depth=3 class=sf-dump-compact>
+      \"<span class=sf-dump-key>status</span>\" => <span class=sf-dump-const>null</span>
+    </samp>]
+    \"<span class=sf-dump-key>ziggy</span>\" => <span class=sf-dump-note>array:5</span> [<samp data-depth=3 class=sf-dump-compact>
+      \"<span class=sf-dump-key>url</span>\" => \"<span class=sf-dump-str title=\"16 characters\">http://localhost</span>\"
+      \"<span class=sf-dump-key>port</span>\" => <span class=sf-dump-const>null</span>
+      \"<span class=sf-dump-key>defaults</span>\" => []
+      \"<span class=sf-dump-key>routes</span>\" => <span class=sf-dump-note>array:116</span> [ &#8230;116]
+      \"<span class=sf-dump-key>location</span>\" => \"<span class=sf-dump-str title=\"29 characters\">http://localhost/sekolah/role</span>\"
+    </samp>]
+    \"<span class=sf-dump-key>catalog</span>\" => <span class=sf-dump-note>array:36</span> [<samp data-depth=3 class=sf-dump-compact>
+      <span class=sf-dump-index>0</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>1</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>2</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>3</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>4</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>5</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>6</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>7</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>8</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>9</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>10</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>11</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>12</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>13</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>14</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>15</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>16</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>17</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>18</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>19</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>20</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>21</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>22</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>23</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>24</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>25</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>26</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>27</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>28</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>29</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>30</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>31</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>32</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>33</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>34</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+      <span class=sf-dump-index>35</span> => <span class=sf-dump-note>array:4</span> [ &#8230;4]
+    </samp>]
+    \"<span class=sf-dump-key>newPermissions</span>\" => <span class=sf-dump-note>array:36</span> [<samp data-depth=3 class=sf-dump-compact>
+      <span class=sf-dump-index>0</span> => \"<span class=sf-dump-str title=\"13 characters\">accounts.view</span>\"
+      <span class=sf-dump-index>1</span> => \"<span class=sf-dump-str title=\"15 characters\">accounts.manage</span>\"
+      <span class=sf-dump-index>2</span> => \"<span class=sf-dump-str title=\"15 characters\">accounts.import</span>\"
+      <span class=sf-dump-index>3</span> => \"<span class=sf-dump-str title=\"10 characters\">audit.view</span>\"
+      <span class=sf-dump-index>4</span> => \"<span class=sf-dump-str title=\"15 characters\">school.settings</span>\"
+      <span class=sf-dump-index>5</span> => \"<span class=sf-dump-str title=\"12 characters\">members.edit</span>\"
+      <span class=sf-dump-index>6</span> => \"<span class=sf-dump-str title=\"16 characters\">guardians.manage</span>\"
+      <span class=sf-dump-index>7</span> => \"<span class=sf-dump-str title=\"12 characters\">roles.manage</span>\"
+      <span class=sf-dump-index>8</span> => \"<span class=sf-dump-str title=\"13 characters\">academic.view</span>\"
+      <span class=sf-dump-index>9</span> => \"<span class=sf-dump-str title=\"15 characters\">academic.manage</span>\"
+      <span class=sf-dump-index>10</span> => \"<span class=sf-dump-str title=\"12 characters\">library.view</span>\"
+      <span class=sf-dump-index>11</span> => \"<span class=sf-dump-str title=\"14 characters\">library.manage</span>\"
+      <span class=sf-dump-index>12</span> => \"<span class=sf-dump-str title=\"14 characters\">materials.view</span>\"
+      <span class=sf-dump-index>13</span> => \"<span class=sf-dump-str title=\"16 characters\">materials.manage</span>\"
+      <span class=sf-dump-index>14</span> => \"<span class=sf-dump-str title=\"16 characters\">assignments.view</span>\"
+      <span class=sf-dump-index>15</span> => \"<span class=sf-dump-str title=\"18 characters\">assignments.manage</span>\"
+      <span class=sf-dump-index>16</span> => \"<span class=sf-dump-str title=\"10 characters\">exams.view</span>\"
+      <span class=sf-dump-index>17</span> => \"<span class=sf-dump-str title=\"12 characters\">exams.manage</span>\"
+      <span class=sf-dump-index>18</span> => \"<span class=sf-dump-str title=\"15 characters\">attendance.view</span>\"
+      <span class=sf-dump-index>19</span> => \"<span class=sf-dump-str title=\"17 characters\">attendance.manage</span>\"
+      <span class=sf-dump-index>20</span> => \"<span class=sf-dump-str title=\"11 characters\">grades.view</span>\"
+      <span class=sf-dump-index>21</span> => \"<span class=sf-dump-str title=\"13 characters\">grades.manage</span>\"
+      <span class=sf-dump-index>22</span> => \"<span class=sf-dump-str title=\"14 characters\">grades.correct</span>\"
+      <span class=sf-dump-index>23</span> => \"<span class=sf-dump-str title=\"12 characters\">reports.view</span>\"
+      <span class=sf-dump-index>24</span> => \"<span class=sf-dump-str title=\"14 characters\">reports.manage</span>\"
+      <span class=sf-dump-index>25</span> => \"<span class=sf-dump-str title=\"18 characters\">notifications.view</span>\"
+      <span class=sf-dump-index>26</span> => \"<span class=sf-dump-str title=\"20 characters\">announcements.manage</span>\"
+      <span class=sf-dump-index>27</span> => \"<span class=sf-dump-str title=\"12 characters\">support.view</span>\"
+      <span class=sf-dump-index>28</span> => \"<span class=sf-dump-str title=\"14 characters\">support.manage</span>\"
+      <span class=sf-dump-index>29</span> => \"<span class=sf-dump-str title=\"9 characters\">kb.manage</span>\"
+      <span class=sf-dump-index>30</span> => \"<span class=sf-dump-str title=\"14 characters\">analytics.view</span>\"
+      <span class=sf-dump-index>31</span> => \"<span class=sf-dump-str title=\"18 characters\">assignments.submit</span>\"
+      <span class=sf-dump-index>32</span> => \"<span class=sf-dump-str title=\"10 characters\">exams.take</span>\"
+      <span class=sf-dump-index>33</span> => \"<span class=sf-dump-str title=\"13 characters\">parent.portal</span>\"
+      <span class=sf-dump-index>34</span> => \"<span class=sf-dump-str title=\"18 characters\">permissions.manage</span>\"
+      <span class=sf-dump-index>35</span> => \"<span class=sf-dump-str title=\"17 characters\">masterdata.manage</span>\"
+    </samp>]
+    \"<span class=sf-dump-key>roles</span>\" => <span class=sf-dump-note>array:4</span> [<samp data-depth=3 class=sf-dump-compact>
+      <span class=sf-dump-index>0</span> => <span class=sf-dump-note>array:8</span> [ &#8230;8]
+      <span class=sf-dump-index>1</span> => <span class=sf-dump-note>array:8</span> [ &#8230;8]
+      <span class=sf-dump-index>2</span> => <span class=sf-dump-note>array:8</span> [ &#8230;8]
+      <span class=sf-dump-index>3</span> => <span class=sf-dump-note>array:8</span> [ &#8230;8]
+    </samp>]
+    \"<span class=sf-dump-key>mine</span>\" => <span class=sf-dump-const>null</span>
+  </samp>]
+  \"<span class=sf-dump-key>url</span>\" => \"<span class=sf-dump-str title=\"13 characters\">/sekolah/role</span>\"
+  \"<span class=sf-dump-key>version</span>\" => \"<span class=sf-dump-str title=\"32 characters\">6666cd76f96956469e7be39d750cc7d9</span>\"
+</samp>]
+</pre><script>Sfdump(\"sf-dump-42710280\", {\"maxDepth\":3,\"maxStringLength\":160})</script>
+"}},"userId":185,"exception":"[object] (Spatie\\LaravelIgnition\\Exceptions\\ViewException(code: 0): Unable to locate file in Vite manifest: resources/js/Pages/School/Roles/Index.vue. at C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Vite.php:781)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Vite.php(299): Illuminate/Foundation/Vite->chunk(Array, 'resources/js/Pa...')
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/resources/views/app.blade.php(27): Illuminate/Foundation/Vite->__invoke(Object(Illuminate/Support/Collection))
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(123): require('C://Users//INIXIN...')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(124): Illuminate/Filesystem/Filesystem::Illuminate/Filesystem/{closure}()
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Engines/PhpEngine.php(58): Illuminate/Filesystem/Filesystem->getRequire('C://Users//INIXIN...', Array)
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Engines/CompilerEngine.php(72): Illuminate/View/Engines/PhpEngine->evaluatePath('C://Users//INIXIN...', Array)
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(207): Illuminate/View/Engines/CompilerEngine->get('C://Users//INIXIN...', Array)
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(190): Illuminate/View/View->getContents()
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(159): Illuminate/View/View->renderContents()
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Response.php(69): Illuminate/View/View->render()
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Response.php(35): Illuminate/Http/Response->setContent(Object(Illuminate/View/View))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(58): Illuminate/Http/Response->__construct(Object(Illuminate/View/View), 200, Array)
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(88): Illuminate/Routing/ResponseFactory->make(Object(Illuminate/View/View), 200, Array)
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(355): Illuminate/Routing/ResponseFactory->view('app', Array)
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Response.php(110): Illuminate/Support/Facades/Facade::__callStatic('view', Array)
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(900): Inertia/Response->toResponse(Object(Illuminate/Http/Request))
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(885): Illuminate/Routing/Router::toResponse(Object(Illuminate/Http/Request), Object(Inertia/Response))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Routing/Router->prepareResponse(Object(Illuminate/Http/Request), Object(Inertia/Response))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/EnsurePermission.php(19): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/EnsurePermission->handle(Object(Illuminate/Http/Request), Object(Closure), 'roles.manage')
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SetCurrentSchool.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#22 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SetCurrentSchool->handle(Object(Illuminate/Http/Request), Object(Closure))
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/EnsureEmailIsVerified->handle(Object(Illuminate/Http/Request), Object(Closure))
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(20): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Middleware.php(87): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Inertia/Middleware->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(57): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#32 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/Authenticate->handle(Object(Illuminate/Http/Request), Object(Closure))
+#33 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/VerifyCsrfToken.php(78): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#34 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/VerifyCsrfToken->handle(Object(Illuminate/Http/Request), Object(Closure))
+#35 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#36 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/View/Middleware/ShareErrorsFromSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#37 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(121): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#38 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(64): Illuminate/Session/Middleware/StartSession->handleStatefulRequest(Object(Illuminate/Http/Request), Object(Illuminate/Session/Store), Object(Closure))
+#39 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Session/Middleware/StartSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(67): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/EncryptCookies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#44 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#45 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#46 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(784): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#47 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(748): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#48 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(737): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#49 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#50 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SecurityHeaders.php(13): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#52 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SecurityHeaders->handle(Object(Illuminate/Http/Request), Object(Closure))
+#53 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#54 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#55 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#56 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#57 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(40): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#58 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#59 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#60 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#61 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(99): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#62 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#63 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#64 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#65 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(39): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#66 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#67 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#68 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#69 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#70 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(585): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#71 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(346): Illuminate/Foundation/Testing/TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+#72 C:/Users/INIXINDO/Documents/vicky/sekolah/tests/Feature/RoleTest.php(63): Illuminate/Foundation/Testing/TestCase->get('http://localhos...')
+#73 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(110): P/Tests/Feature/RoleTest->{closure}()
+#74 [internal function]: P/Tests/Feature/RoleTest->Pest/Factories/{closure}()
+#75 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): call_user_func_array(Object(Closure), Array)
+#76 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Support/ExceptionTrace.php(26): P/Tests/Feature/RoleTest->Pest/Concerns/{closure}()
+#77 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): Pest/Support/ExceptionTrace::ensure(Object(Closure))
+#78 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(256): P/Tests/Feature/RoleTest->__callClosure(Object(Closure), Array)
+#79 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(197) : eval()'d code(56): P/Tests/Feature/RoleTest->__runTest(Object(Closure))
+#80 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(1548): P/Tests/Feature/RoleTest->__pest_evaluable_it_murid_dan_orang_tua_tidak_bisa_diberi_permission_di_luar_batas_tipenya()
+#81 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(686): PHPUnit/Framework/TestCase->runTest()
+#82 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestRunner.php(106): PHPUnit/Framework/TestCase->runBare()
+#83 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(516): PHPUnit/Framework/TestRunner->run(Object(P/Tests/Feature/RoleTest))
+#84 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestCase->run()
+#85 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#86 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#87 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit/Framework/TestSuite->run()
+#88 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/Application.php(204): PHPUnit/TextUI/TestRunner->run(Object(PHPUnit/TextUI/Configuration/Configuration), Object(PHPUnit/Runner/ResultCache/DefaultResultCache), Object(PHPUnit/Framework/TestSuite))
+#89 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Kernel.php(103): PHPUnit/TextUI/Application->run(Array)
+#90 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(91): Pest/Kernel->handle(Array, Array)
+#91 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(99): {closure}()
+#92 {main}
+
+[previous exception] [object] (Exception(code: 0): Unable to locate file in Vite manifest: resources/js/Pages/School/Roles/Index.vue. at C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Vite.php:781)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Vite.php(299): Illuminate/Foundation/Vite->chunk(Array, 'resources/js/Pa...')
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/storage/framework/views/76bed95c7be966f30ae5a3aa3ede950b.php(27): Illuminate/Foundation/Vite->__invoke(Object(Illuminate/Support/Collection))
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(123): require('C://Users//INIXIN...')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(124): Illuminate/Filesystem/Filesystem::Illuminate/Filesystem/{closure}()
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Engines/PhpEngine.php(58): Illuminate/Filesystem/Filesystem->getRequire('C://Users//INIXIN...', Array)
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Engines/CompilerEngine.php(72): Illuminate/View/Engines/PhpEngine->evaluatePath('C://Users//INIXIN...', Array)
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(207): Illuminate/View/Engines/CompilerEngine->get('C://Users//INIXIN...', Array)
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(190): Illuminate/View/View->getContents()
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/View.php(159): Illuminate/View/View->renderContents()
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Response.php(69): Illuminate/View/View->render()
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Response.php(35): Illuminate/Http/Response->setContent(Object(Illuminate/View/View))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(58): Illuminate/Http/Response->__construct(Object(Illuminate/View/View), 200, Array)
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(88): Illuminate/Routing/ResponseFactory->make(Object(Illuminate/View/View), 200, Array)
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(355): Illuminate/Routing/ResponseFactory->view('app', Array)
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Response.php(110): Illuminate/Support/Facades/Facade::__callStatic('view', Array)
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(900): Inertia/Response->toResponse(Object(Illuminate/Http/Request))
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(885): Illuminate/Routing/Router::toResponse(Object(Illuminate/Http/Request), Object(Inertia/Response))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Routing/Router->prepareResponse(Object(Illuminate/Http/Request), Object(Inertia/Response))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/EnsurePermission.php(19): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/EnsurePermission->handle(Object(Illuminate/Http/Request), Object(Closure), 'roles.manage')
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SetCurrentSchool.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#22 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SetCurrentSchool->handle(Object(Illuminate/Http/Request), Object(Closure))
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/EnsureEmailIsVerified->handle(Object(Illuminate/Http/Request), Object(Closure))
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(20): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Middleware.php(87): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Inertia/Middleware->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(57): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#32 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/Authenticate->handle(Object(Illuminate/Http/Request), Object(Closure))
+#33 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/VerifyCsrfToken.php(78): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#34 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/VerifyCsrfToken->handle(Object(Illuminate/Http/Request), Object(Closure))
+#35 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#36 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/View/Middleware/ShareErrorsFromSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#37 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(121): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#38 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(64): Illuminate/Session/Middleware/StartSession->handleStatefulRequest(Object(Illuminate/Http/Request), Object(Illuminate/Session/Store), Object(Closure))
+#39 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Session/Middleware/StartSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(67): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/EncryptCookies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#44 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#45 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#46 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(784): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#47 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(748): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#48 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(737): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#49 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#50 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SecurityHeaders.php(13): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#52 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SecurityHeaders->handle(Object(Illuminate/Http/Request), Object(Closure))
+#53 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#54 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#55 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#56 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#57 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(40): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#58 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#59 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#60 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#61 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(99): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#62 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#63 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#64 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#65 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(39): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#66 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#67 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#68 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#69 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#70 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(585): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#71 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(346): Illuminate/Foundation/Testing/TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+#72 C:/Users/INIXINDO/Documents/vicky/sekolah/tests/Feature/RoleTest.php(63): Illuminate/Foundation/Testing/TestCase->get('http://localhos...')
+#73 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(110): P/Tests/Feature/RoleTest->{closure}()
+#74 [internal function]: P/Tests/Feature/RoleTest->Pest/Factories/{closure}()
+#75 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): call_user_func_array(Object(Closure), Array)
+#76 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Support/ExceptionTrace.php(26): P/Tests/Feature/RoleTest->Pest/Concerns/{closure}()
+#77 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(339): Pest/Support/ExceptionTrace::ensure(Object(Closure))
+#78 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Concerns/Testable.php(256): P/Tests/Feature/RoleTest->__callClosure(Object(Closure), Array)
+#79 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(197) : eval()'d code(56): P/Tests/Feature/RoleTest->__runTest(Object(Closure))
+#80 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(1548): P/Tests/Feature/RoleTest->__pest_evaluable_it_murid_dan_orang_tua_tidak_bisa_diberi_permission_di_luar_batas_tipenya()
+#81 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(686): PHPUnit/Framework/TestCase->runTest()
+#82 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestRunner.php(106): PHPUnit/Framework/TestCase->runBare()
+#83 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestCase.php(516): PHPUnit/Framework/TestRunner->run(Object(P/Tests/Feature/RoleTest))
+#84 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestCase->run()
+#85 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#86 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/Framework/TestSuite.php(374): PHPUnit/Framework/TestSuite->run()
+#87 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit/Framework/TestSuite->run()
+#88 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/phpunit/phpunit/src/TextUI/Application.php(204): PHPUnit/TextUI/TestRunner->run(Object(PHPUnit/TextUI/Configuration/Configuration), Object(PHPUnit/Runner/ResultCache/DefaultResultCache), Object(PHPUnit/Framework/TestSuite))
+#89 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/src/Kernel.php(103): PHPUnit/TextUI/Application->run(Array)
+#90 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(91): Pest/Kernel->handle(Array, Array)
+#91 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/pestphp/pest/bin/pest(99): {closure}()
+#92 {main}
+"} 
+[2026-12-29 15:18:17] local.ERROR: Undefined constant App\Support\Permissions::EDITABLE_ROLES {"userId":1,"exception":"[object] (Error(code: 0): Undefined constant App\\Support\\Permissions::EDITABLE_ROLES at C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Controllers/School/PermissionController.php:20)
+[stacktrace]
+#0 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App/Http/Controllers/School/PermissionController->index()
+#1 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate/Routing/Controller->callAction('index', Array)
+#2 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(259): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/School/PermissionController), 'index')
+#3 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Route.php(205): Illuminate/Routing/Route->runController()
+#4 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(806): Illuminate/Routing/Route->run()
+#5 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#6 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/EnsurePermission.php(19): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#7 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/EnsurePermission->handle(Object(Illuminate/Http/Request), Object(Closure), 'permissions.man...')
+#8 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SetCurrentSchool.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#9 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SetCurrentSchool->handle(Object(Illuminate/Http/Request), Object(Closure))
+#10 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#11 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/EnsureEmailIsVerified->handle(Object(Illuminate/Http/Request), Object(Closure))
+#12 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(20): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#13 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate/Http/Request), Object(Closure))
+#14 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/inertiajs/inertia-laravel/src/Middleware.php(87): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#15 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Inertia/Middleware->handle(Object(Illuminate/Http/Request), Object(Closure))
+#16 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#17 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#18 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(57): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#19 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Auth/Middleware/Authenticate->handle(Object(Illuminate/Http/Request), Object(Closure))
+#20 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/VerifyCsrfToken.php(78): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#21 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/VerifyCsrfToken->handle(Object(Illuminate/Http/Request), Object(Closure))
+#22 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#23 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/View/Middleware/ShareErrorsFromSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#24 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(121): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#25 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(64): Illuminate/Session/Middleware/StartSession->handleStatefulRequest(Object(Illuminate/Http/Request), Object(Illuminate/Session/Store), Object(Closure))
+#26 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Session/Middleware/StartSession->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(37): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(67): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Cookie/Middleware/EncryptCookies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#32 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(805): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#33 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(784): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#34 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(748): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#35 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Routing/Router.php(737): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#36 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#37 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(144): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#38 C:/Users/INIXINDO/Documents/vicky/sekolah/app/Http/Middleware/SecurityHeaders.php(13): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): App/Http/Middleware/SecurityHeaders->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#43 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#44 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(40): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#45 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#46 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#47 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#48 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(99): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#49 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#50 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(49): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#52 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(39): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#53 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(183): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#54 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(119): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#55 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#56 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#57 C:/Users/INIXINDO/Documents/vicky/sekolah/public/index.php(51): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#58 C:/Users/INIXINDO/Documents/vicky/sekolah/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(16): require_once('C://Users//INIXIN...')
+#59 {main}
+"} 

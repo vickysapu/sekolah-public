@@ -30,7 +30,7 @@ const clearClientCache = () => {
     } catch {}
 };
 
-const roleNames = { admin: 'Administrator', teacher: 'Guru', student: 'Murid', parent: 'Orang tua' };
+const roleNames = { admin: 'Administrator', staff: 'Staf', teacher: 'Guru', student: 'Murid', parent: 'Orang tua' };
 const nav = computed(() => page.props.auth.nav);
 const user = computed(() => page.props.auth.user);
 const menuItem = 'block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-slate-700';

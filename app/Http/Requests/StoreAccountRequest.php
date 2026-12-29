@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\School;
 use App\Services\Accounts\AccountService;
+use App\Services\Roles\RoleService;
 use App\Support\Tenant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -12,7 +14,7 @@ class StoreAccountRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // akses dijaga middleware school + school.role:admin
+        return true; // dijaga middleware school + permission:accounts.manage
     }
 
     protected function prepareForValidation(): void
@@ -22,12 +24,18 @@ class StoreAccountRequest extends FormRequest
 
     public function rules(): array
     {
+        $role = app(AccountService::class)->findRole(School::findOrFail(Tenant::id()), (string) $this->input('role'));
+
         return [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email:rfc', 'max:150', 'not_regex:/[\r\n]/'], // mitigasi CVE-2026-48019
-            'role' => ['required', Rule::in(AccountService::ROLES)],
+            'email' => ['required', 'email:rfc', 'max:150', 'not_regex:/[\r\n]/'],
+            'role' => ['required', function ($attr, $value, $fail) use ($role) {
+                if (! $role || ! app(RoleService::class)->canAssign($this->attributes->get('membership'), $role)) {
+                    $fail('Role tidak tersedia untuk Anda.');
+                }
+            }],
             'nis' => [
-                'required_if:role,student', 'nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9-]+$/',
+                Rule::requiredIf($role?->base_type === 'student'), 'nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9-]+$/',
                 Rule::unique('school_members', 'nis')->where('school_id', Tenant::id()),
             ],
         ];

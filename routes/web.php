@@ -18,6 +18,7 @@ use App\Http\Controllers\School\NotificationController;
 use App\Http\Controllers\School\ParentPortalController;
 use App\Http\Controllers\School\SupportController;
 use App\Http\Controllers\School\PeopleController;
+use App\Http\Controllers\School\RoleController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\SchoolRegistrationController;
 use App\Http\Controllers\SchoolSelectController;
@@ -193,6 +194,15 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::get('/schools/{school}/documents/{index}', [SchoolReviewController::class, 'document'])
         ->whereNumber('index')->name('schools.document');
 });
+
+Route::middleware(['auth', 'verified', 'school', 'permission:roles.manage'])
+    ->prefix('sekolah/role')->name('school.roles.')->group(function () {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::post('/', [RoleController::class, 'store'])->middleware('throttle:30,1')->name('store');
+        Route::put('/{id}', [RoleController::class, 'update'])->whereNumber('id')->name('update');
+        Route::delete('/{id}', [RoleController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
 
 require __DIR__.'/permissions.php';
 require __DIR__.'/data_master.php';
