@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Route;
 
 class Permissions
 {
-    /** Permission yang dideklarasikan di config. Aman dipakai saat boot (tanpa database). */
+    public const EDITABLE_ROLES = ['teacher', 'student', 'parent'];
+
     public static function all(): array
     {
         return array_values(array_unique(array_merge(...array_values(config('permissions.roles')))));
     }
 
-    /** Config ditambah permission yang dipakai middleware route tetapi belum dideklarasikan. */
     public static function registry(): array
     {
         $fromRoutes = [];
@@ -29,13 +29,17 @@ class Permissions
         return array_values(array_unique(array_merge(self::all(), $fromRoutes)));
     }
 
-    /** Batas atas permission per tipe dasar. Tidak bisa dilampaui lewat UI. */
     public static function grantable(string $baseType): array
     {
         return match ($baseType) {
             'student', 'parent' => config("permissions.roles.$baseType"),
             default => array_values(array_diff(self::registry(), config('permissions.self_service'))),
         };
+    }
+
+    public static function assignable(string $role): array
+    {
+        return array_values(array_diff(self::grantable($role), config('permissions.sensitive')));
     }
 
     public static function roleHas(string $role, string $permission): bool
@@ -50,7 +54,7 @@ class Permissions
         }
 
         if ($member->role === 'admin') {
-            return self::grantable('admin'); // terkunci penuh agar sekolah tidak bisa kehilangan akses
+            return self::grantable('admin');
         }
 
         $role = self::roleOf($member);
@@ -68,7 +72,6 @@ class Permissions
     {
         $query = SchoolRole::withoutGlobalScopes()->where('school_id', $member->school_id);
 
-        // Anggota lama tanpa school_role_id memakai role bawaan sesuai tipe dasarnya.
         return $member->school_role_id
             ? $query->find($member->school_role_id) ?? new SchoolRole(['permissions' => []])
             : $query->where('key', $member->role)->first();

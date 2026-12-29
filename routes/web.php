@@ -206,4 +206,5 @@ Route::middleware(['auth', 'verified', 'school', 'permission:roles.manage'])
 
 require __DIR__.'/permissions.php';
 require __DIR__.'/data_master.php';
+require __DIR__.'/belajar.php';
 require __DIR__.'/auth.php';
