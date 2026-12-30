@@ -125,6 +125,10 @@ Route::middleware(['auth', 'verified', 'school'])->prefix('sekolah')->name('scho
     Route::delete('/akademik/kalender/{id}', [AcademicController::class, 'destroyEvent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.events.destroy');
     Route::post('/akademik/kelas/{id}/siswa', [AcademicController::class, 'enrollStudent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.enroll');
     Route::post('/akademik/keanggotaan/{id}/pindah', [AcademicController::class, 'transferStudent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.transfer');
+    Route::get('/akademik/kelas', [AcademicController::class, 'classrooms'])->middleware('permission:academic.view')->name('academic.classrooms.index');
+    Route::get('/akademik/penugasan', [AcademicController::class, 'assignments'])->middleware('permission:academic.view')->name('academic.assignments.index');
+    Route::get('/akademik/kalender', [AcademicController::class, 'calendar'])->middleware('permission:academic.view')->name('academic.events.index');
+    Route::get('/akademik/keanggotaan', [AcademicController::class, 'enrollments'])->middleware('permission:academic.view')->name('academic.enrollments.index');
 
     // Perpustakaan Digital (Fase 8)
     Route::get('/perpustakaan', [LibraryController::class, 'index'])->middleware('permission:library.view')->name('library.index');

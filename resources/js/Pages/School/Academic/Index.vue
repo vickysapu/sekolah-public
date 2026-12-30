@@ -1,245 +1,392 @@
 <script setup>
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import InputError from '@/Components/InputError.vue';
+    import { computed, ref } from 'vue';
+    import { router, useForm, usePage } from '@inertiajs/vue3';
+    import AcademicPage from '@/Components/AcademicPage.vue';
+    import InputError from '@/Components/InputError.vue';
 
-defineProps({
-    terms: Array,
-    classrooms: Array,
-    subjects: Array,
-    teachers: Array,
-    students: Array,
-    events: Array,
-    enrollments: Array,
-});
+    const props = defineProps({
+        terms: {
+            type: Array,
+            default: () => []
+        }
+    });
 
-const statusLabel = { planned: 'Direncanakan', active: 'Aktif', closed: 'Ditutup' };
-const eventTypeLabel = { holiday: 'Hari Libur', exam: 'Ujian', activity: 'Kegiatan', academic: 'Akademik' };
-const enrollStatusLabel = { active: 'Aktif', transferred: 'Pindah', completed: 'Selesai' };
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
-const field = 'w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900';
-const btn = 'rounded-md bg-indigo-600 px-4 py-1.5 text-sm text-white hover:bg-indigo-700 disabled:opacity-50';
+    const page = usePage();
 
-const termForm = useForm({ year_name: '', semester: 1, starts_on: '', ends_on: '' });
-const classForm = useForm({ year_name: '', name: '', grade: '' });
-const subjectForm = useForm({ code: '', name: '' });
-const assignForm = useForm({ classroom_id: '', subject_id: '', teacher_member_id: '' });
-const eventForm = useForm({ year_name: '', title: '', type: 'holiday', starts_on: '', ends_on: '', description: '' });
-const enrollForm = useForm({ classroom_id: '', student_member_id: '', joined_on: '', note: '' });
-const transferForm = useForm({ enrollment_id: '', target_classroom_id: '', transfer_date: '', note: '' });
+    const modal = ref(null);
+    const selectedTerm = ref(null);
+    const actionProcessing = ref(false);
 
-const act = (name, id) => router.post(route(name, id), {}, { preserveScroll: true });
-const delEvent = (id) => router.delete(route('school.academic.events.destroy', id), { preserveScroll: true });
+    const statusLabel = {
+        planned: 'Direncanakan',
+        active: 'Sedang Aktif',
+        closed: 'Ditutup'
+    };
 
-const saveTerm = () => termForm.post(route('school.academic.terms.store'), { preserveScroll: true, onSuccess: () => termForm.reset() });
-const saveClass = () => classForm.post(route('school.academic.classrooms.store'), { preserveScroll: true, onSuccess: () => classForm.reset('name', 'grade') });
-const saveSubject = () => subjectForm.post(route('school.academic.subjects.store'), { preserveScroll: true, onSuccess: () => subjectForm.reset() });
-const saveAssign = () => {
-    assignForm.transform((d) => ({ subject_id: d.subject_id, teacher_member_id: d.teacher_member_id || null }))
-        .post(route('school.academic.assign', assignForm.classroom_id), { preserveScroll: true });
-};
-const saveEvent = () => eventForm.post(route('school.academic.events.store'), { preserveScroll: true, onSuccess: () => eventForm.reset('title', 'starts_on', 'ends_on', 'description') });
-const saveEnroll = () => enrollForm.post(route('school.academic.enroll', enrollForm.classroom_id), { preserveScroll: true, onSuccess: () => enrollForm.reset('student_member_id', 'note') });
-const saveTransfer = () => transferForm.post(route('school.academic.transfer', transferForm.enrollment_id), { preserveScroll: true, onSuccess: () => transferForm.reset() });
+    const statusStyle = {
+        planned: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20',
+        active: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20',
+        closed: 'bg-slate-100 text-slate-500 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600'
+    };
+
+    const termForm = useForm({
+        year_name: '',
+        semester: 1,
+        starts_on: '',
+        ends_on: ''
+    });
+
+    const activeCount = computed(() =>
+        props.terms.filter(t => t.status === 'active').length
+    );
+
+    const plannedCount = computed(() =>
+        props.terms.filter(t => t.status === 'planned').length
+    );
+
+    const closedCount = computed(() =>
+        props.terms.filter(t => t.status === 'closed').length
+    );
+
+    const statusError = computed(() => page.props.errors?.status);
+
+    const openCreateModal = () => {
+        termForm.reset();
+        termForm.clearErrors();
+        termForm.semester = 1;
+        modal.value = 'create';
+    };
+
+    const openActionModal = (type, term) => {
+        selectedTerm.value = term;
+        modal.value = type;
+    };
+
+    const closeModal = () => {
+        if (termForm.processing || actionProcessing.value) return;
+
+        modal.value = null;
+        selectedTerm.value = null;
+        termForm.clearErrors();
+    };
+
+    const saveTerm = () => {
+        termForm.post(route('school.academic.terms.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                termForm.reset();
+                modal.value = null;
+            }
+        });
+    };
+
+    const confirmAction = () => {
+        if (!selectedTerm.value || actionProcessing.value) return;
+
+        const action = modal.value === 'activate' ?
+            'school.academic.terms.activate' :
+            'school.academic.terms.close';
+
+        actionProcessing.value = true;
+
+        router.post(route(action, selectedTerm.value.id), {}, {
+            preserveScroll: true,
+            onSuccess: () => {
+                modal.value = null;
+                selectedTerm.value = null;
+            },
+            onFinish: () => {
+                actionProcessing.value = false;
+            }
+        });
+    };
+
+    const formatDate = (date) => {
+        if (!date) return '-';
+
+        return new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    };
 </script>
 
 <template>
-    <Head title="Struktur Akademik" />
-    <AuthenticatedLayout>
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Struktur Akademik</h2>
-        </template>
-
-        <div class="mx-auto max-w-5xl space-y-6 px-4 py-6 text-gray-800 dark:text-gray-200">
-            <div v-if="usePage().props.flash?.status" class="text-sm text-green-600">{{ usePage().props.flash.status }}</div>
-
-            <section :class="box">
-                <h3 class="font-semibold">Tahun ajaran dan semester</h3>
-                <form @submit.prevent="saveTerm" class="mt-3 grid gap-3 sm:grid-cols-5">
-                    <div><input v-model="termForm.year_name" placeholder="2026/2027" :class="field" /><InputError :message="termForm.errors.year_name" /></div>
+    <AcademicPage title="Tahun Ajaran dan Semester">
+        <div class="space-y-6">
+            <section
+                class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                <div
+                    class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-5 dark:border-slate-800 sm:px-6">
                     <div>
-                        <select v-model="termForm.semester" :class="field"><option :value="1">Semester 1</option><option :value="2">Semester 2</option></select>
-                        <InputError :message="termForm.errors.semester" />
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white">
+                            Daftar Semester
+                        </h3>
+                        <p class="mt-1 text-xs text-slate-400">
+                            Informasi seluruh periode akademik sekolah.
+                        </p>
                     </div>
-                    <div><input v-model="termForm.starts_on" type="date" :class="field" /><InputError :message="termForm.errors.starts_on" /></div>
-                    <div><input v-model="termForm.ends_on" type="date" :class="field" /><InputError :message="termForm.errors.ends_on" /></div>
-                    <div><button :disabled="termForm.processing" :class="btn">Tambah</button></div>
-                </form>
-                <InputError class="mt-2" :message="usePage().props.errors?.status" />
-                <table class="mt-4 min-w-full text-left text-sm">
-                    <tbody>
-                        <tr v-for="t in terms" :key="t.id" class="border-t border-gray-200 dark:border-gray-700">
-                            <td class="py-2">{{ t.year_name }} · Semester {{ t.semester }}</td>
-                            <td>{{ t.starts_on }} s/d {{ t.ends_on }}</td>
-                            <td>{{ statusLabel[t.status] }}</td>
-                            <td class="text-right">
-                                <button v-if="t.status === 'planned'" @click="act('school.academic.terms.activate', t.id)" class="text-indigo-600 underline dark:text-indigo-400">Aktifkan</button>
-                                <button v-if="t.status === 'active'" @click="act('school.academic.terms.close', t.id)" class="text-red-600 underline">Tutup</button>
-                            </td>
-                        </tr>
-                        <tr v-if="!terms.length"><td class="py-4 text-gray-500">Belum ada semester.</td></tr>
-                    </tbody>
-                </table>
-            </section>
 
-            <div class="grid gap-6 lg:grid-cols-2">
-                <section :class="box">
-                    <h3 class="font-semibold">Kelas</h3>
-                    <form @submit.prevent="saveClass" class="mt-3 space-y-2">
-                        <div><input v-model="classForm.year_name" placeholder="Tahun ajaran, 2026/2027" :class="field" /><InputError :message="classForm.errors.year_name" /></div>
-                        <div><input v-model="classForm.name" placeholder="Nama kelas, mis. 7A" :class="field" /><InputError :message="classForm.errors.name" /></div>
-                        <div><input v-model="classForm.grade" placeholder="Tingkat, mis. 7" :class="field" /><InputError :message="classForm.errors.grade" /></div>
-                        <button :disabled="classForm.processing" :class="btn">Tambah kelas</button>
-                    </form>
-                </section>
-
-                <section :class="box">
-                    <h3 class="font-semibold">Mata pelajaran</h3>
-                    <form @submit.prevent="saveSubject" class="mt-3 space-y-2">
-                        <div><input v-model="subjectForm.code" placeholder="Kode, mis. MTK" :class="field" /><InputError :message="subjectForm.errors.code" /></div>
-                        <div><input v-model="subjectForm.name" placeholder="Nama mata pelajaran" :class="field" /><InputError :message="subjectForm.errors.name" /></div>
-                        <button :disabled="subjectForm.processing" :class="btn">Tambah mapel</button>
-                    </form>
-                    <p class="mt-3 text-sm text-gray-500">{{ subjects.map((s) => s.code).join(', ') || 'Belum ada mapel.' }}</p>
-                </section>
-            </div>
-
-            <section :class="box">
-                <h3 class="font-semibold">Penugasan guru per kelas</h3>
-                <form @submit.prevent="saveAssign" class="mt-3 grid gap-3 sm:grid-cols-4">
-                    <select v-model="assignForm.classroom_id" :class="field">
-                        <option value="" disabled>Kelas</option>
-                        <option v-for="c in classrooms.filter((c) => !c.locked)" :key="c.id" :value="c.id">{{ c.year_name }} · {{ c.name }}</option>
-                    </select>
-                    <div>
-                        <select v-model="assignForm.subject_id" :class="field">
-                            <option value="" disabled>Mata pelajaran</option>
-                            <option v-for="s in subjects" :key="s.id" :value="s.id">{{ s.name }}</option>
-                        </select>
-                        <InputError :message="assignForm.errors.subject_id" />
-                    </div>
-                    <div>
-                        <select v-model="assignForm.teacher_member_id" :class="field">
-                            <option value="">Belum ada guru</option>
-                            <option v-for="t in teachers" :key="t.id" :value="t.id">{{ t.name }}</option>
-                        </select>
-                        <InputError :message="assignForm.errors.teacher_member_id" />
-                    </div>
-                    <button :disabled="assignForm.processing || !assignForm.classroom_id" :class="btn">Simpan</button>
-                </form>
-                <InputError class="mt-2" :message="assignForm.errors.classroom" />
-
-                <div v-for="c in classrooms" :key="c.id" class="mt-4 text-sm">
-                    <p class="font-medium">{{ c.year_name }} · {{ c.name }} (tingkat {{ c.grade }})<span v-if="c.locked" class="ms-2 text-xs text-gray-500">terkunci</span></p>
-                    <ul class="ms-4 list-disc text-gray-600 dark:text-gray-300">
-                        <li v-for="a in c.assignments" :key="a.id">{{ a.subject }}: {{ a.teacher ?? 'belum ada guru' }}</li>
-                        <li v-if="!c.assignments.length" class="list-none text-gray-500">Belum ada mapel.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section :class="box">
-                <h3 class="font-semibold">Kalender akademik &amp; hari libur</h3>
-                <form @submit.prevent="saveEvent" class="mt-3 grid gap-3 sm:grid-cols-6">
-                    <div><input v-model="eventForm.year_name" placeholder="2026/2027" :class="field" /><InputError :message="eventForm.errors.year_name" /></div>
-                    <div class="sm:col-span-2"><input v-model="eventForm.title" placeholder="Judul agenda / hari libur" :class="field" /><InputError :message="eventForm.errors.title" /></div>
-                    <div>
-                        <select v-model="eventForm.type" :class="field">
-                            <option value="holiday">Hari Libur</option>
-                            <option value="exam">Ujian</option>
-                            <option value="activity">Kegiatan</option>
-                            <option value="academic">Akademik</option>
-                        </select>
-                        <InputError :message="eventForm.errors.type" />
-                    </div>
-                    <div><input v-model="eventForm.starts_on" type="date" :class="field" /><InputError :message="eventForm.errors.starts_on" /></div>
-                    <div><input v-model="eventForm.ends_on" type="date" :class="field" /><InputError :message="eventForm.errors.ends_on" /></div>
-                    <div class="sm:col-span-5"><input v-model="eventForm.description" placeholder="Catatan opsional" :class="field" /></div>
-                    <div><button :disabled="eventForm.processing" :class="btn">Tambah</button></div>
-                </form>
-                <table class="mt-4 min-w-full text-left text-sm">
-                    <tbody>
-                        <tr v-for="e in events" :key="e.id" class="border-t border-gray-200 dark:border-gray-700">
-                            <td class="py-2">{{ e.year_name }}</td>
-                            <td>{{ eventTypeLabel[e.type] ?? e.type }}</td>
-                            <td class="font-medium">{{ e.title }}</td>
-                            <td>{{ e.starts_on }} s/d {{ e.ends_on }}</td>
-                            <td class="text-right">
-                                <button v-if="!e.locked" @click="delEvent(e.id)" class="text-red-600 underline">Hapus</button>
-                                <span v-else class="text-xs text-gray-500">Terkunci</span>
-                            </td>
-                        </tr>
-                        <tr v-if="!events?.length"><td class="py-4 text-gray-500">Belum ada agenda kalender.</td></tr>
-                    </tbody>
-                </table>
-            </section>
-
-            <section :class="box">
-                <h3 class="font-semibold">Keanggotaan siswa &amp; riwayat perpindahan kelas</h3>
-                <div class="mt-3 grid gap-6 lg:grid-cols-2">
-                    <form @submit.prevent="saveEnroll" class="space-y-2">
-                        <p class="text-sm font-medium">Masukkan siswa ke kelas</p>
-                        <select v-model="enrollForm.classroom_id" :class="field">
-                            <option value="" disabled>Pilih kelas</option>
-                            <option v-for="c in classrooms.filter((c) => !c.locked)" :key="c.id" :value="c.id">{{ c.year_name }} · {{ c.name }}</option>
-                        </select>
-                        <select v-model="enrollForm.student_member_id" :class="field">
-                            <option value="" disabled>Pilih siswa</option>
-                            <option v-for="s in students" :key="s.id" :value="s.id">{{ s.name }} ({{ s.nis || '-' }})</option>
-                        </select>
-                        <InputError :message="enrollForm.errors.student_member_id" />
-                        <input v-model="enrollForm.joined_on" type="date" :class="field" />
-                        <InputError :message="enrollForm.errors.joined_on" />
-                        <input v-model="enrollForm.note" placeholder="Catatan opsional" :class="field" />
-                        <button :disabled="enrollForm.processing || !enrollForm.classroom_id" :class="btn">Daftarkan</button>
-                    </form>
-
-                    <form @submit.prevent="saveTransfer" class="space-y-2">
-                        <p class="text-sm font-medium">Pindahkan siswa ke kelas lain</p>
-                        <select v-model="transferForm.enrollment_id" :class="field">
-                            <option value="" disabled>Pilih keanggotaan aktif</option>
-                            <option v-for="en in enrollments.filter((x) => x.status === 'active' && !x.locked)" :key="en.id" :value="en.id">
-                                {{ en.year_name }} · {{ en.classroom_name }} — {{ en.student_name }}
-                            </option>
-                        </select>
-                        <select v-model="transferForm.target_classroom_id" :class="field">
-                            <option value="" disabled>Pilih kelas tujuan</option>
-                            <option v-for="c in classrooms.filter((c) => !c.locked)" :key="c.id" :value="c.id">{{ c.year_name }} · {{ c.name }}</option>
-                        </select>
-                        <InputError :message="transferForm.errors.target_classroom_id" />
-                        <input v-model="transferForm.transfer_date" type="date" :class="field" />
-                        <InputError :message="transferForm.errors.transfer_date" />
-                        <input v-model="transferForm.note" placeholder="Alasan pindah" :class="field" />
-                        <button :disabled="transferForm.processing || !transferForm.enrollment_id" :class="btn">Pindahkan</button>
-                    </form>
+                    <button type="button" @click="openCreateModal"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-blue-700 dark:shadow-none">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                        </svg>
+                        Tambah Periode
+                    </button>
                 </div>
 
-                <table class="mt-4 min-w-full text-left text-sm">
-                    <thead>
-                        <tr class="border-t border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-700">
-                            <th class="py-2">Tahun</th>
-                            <th>Kelas</th>
-                            <th>Siswa</th>
-                            <th>Status</th>
-                            <th>Masuk</th>
-                            <th>Keluar</th>
-                            <th>Catatan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="en in enrollments" :key="en.id" class="border-t border-gray-200 dark:border-gray-700">
-                            <td class="py-2">{{ en.year_name }}</td>
-                            <td>{{ en.classroom_name }}</td>
-                            <td>{{ en.student_name }} ({{ en.student_nis || '-' }})</td>
-                            <td>{{ enrollStatusLabel[en.status] ?? en.status }}</td>
-                            <td>{{ en.joined_on }}</td>
-                            <td>{{ en.left_on ?? '-' }}</td>
-                            <td>{{ en.note ?? '-' }}</td>
-                        </tr>
-                        <tr v-if="!enrollments?.length"><td colspan="7" class="py-4 text-gray-500">Belum ada keanggotaan siswa.</td></tr>
-                    </tbody>
-                </table>
+                <div class="flex justify-end px-5 pt-4 sm:px-6">
+                    <span
+                        class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                        {{ terms . length }} Periode
+                    </span>
+                </div>
+
+                <div v-if="terms.length" class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div v-for="t in terms" :key="t.id"
+                        class="flex flex-col gap-4 px-5 py-5 transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:hover:bg-slate-800/30">
+                        <div class="flex min-w-0 items-start gap-4">
+                            <div
+                                class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                                <span class="text-[10px] font-bold uppercase">Smt</span>
+                                <span class="text-lg font-extrabold leading-5">
+                                    {{ t . semester }}
+                                </span>
+                            </div>
+
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="text-sm font-bold text-slate-800 dark:text-white">
+                                        Tahun Ajaran {{ t . year_name }}
+                                    </h4>
+
+                                    <span class="rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset"
+                                        :class="statusStyle[t.status]">
+                                        {{ statusLabel[t . status] || t . status }}
+                                    </span>
+                                </div>
+
+                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                                            viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="17" rx="2" />
+                                            <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>
+                                        {{ formatDate(t . starts_on) }}
+                                    </span>
+                                    <span class="text-slate-300">—</span>
+                                    <span>{{ formatDate(t . ends_on) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex shrink-0 items-center gap-2 sm:justify-end">
+                            <button v-if="t.status === 'planned'" type="button" @click="openActionModal('activate', t)"
+                                class="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                                </svg>
+                                Aktifkan
+                            </button>
+
+                            <button v-if="t.status === 'active'" type="button" @click="openActionModal('close', t)"
+                                class="inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+                                </svg>
+                                Tutup Semester
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="px-6 py-16 text-center">
+                    <div
+                        class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-500 dark:bg-blue-500/10 dark:text-blue-400">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5"
+                            viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="17" rx="2" />
+                            <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                        </svg>
+                    </div>
+
+                    <h4 class="mt-4 text-sm font-bold text-slate-800 dark:text-white">
+                        Belum ada semester
+                    </h4>
+
+                    <p class="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-slate-400">
+                        Periode akademik belum tersedia. Tambahkan tahun ajaran dan semester melalui tombol Tambah
+                        Periode.
+                    </p>
+                </div>
             </section>
         </div>
-    </AuthenticatedLayout>
+
+        <Teleport to="body">
+            <Transition enter-active-class="duration-200 ease-out" enter-from-class="opacity-0"
+                enter-to-class="opacity-100" leave-active-class="duration-150 ease-in" leave-from-class="opacity-100"
+                leave-to-class="opacity-0">
+                <div v-if="modal"
+                    class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+                    @click.self="closeModal" @keydown.esc="closeModal">
+                    <Transition appear enter-active-class="duration-200 ease-out"
+                        enter-from-class="translate-y-3 scale-95 opacity-0"
+                        enter-to-class="translate-y-0 scale-100 opacity-100">
+                        <div
+                            class="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+                            <template v-if="modal === 'create'">
+                                <div
+                                    class="flex items-center justify-between border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+                                    <div>
+                                        <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                                            Tambah Periode Akademik
+                                        </h3>
+                                        <p class="mt-1 text-xs text-slate-400">
+                                            Lengkapi informasi tahun ajaran dan semester.
+                                        </p>
+                                    </div>
+
+                                    <button type="button" @click="closeModal"
+                                        class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <form @submit.prevent="saveTerm" class="space-y-5 p-6">
+                                    <div>
+                                        <label for="year_name"
+                                            class="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                            Tahun Ajaran
+                                        </label>
+                                        <input id="year_name" v-model="termForm.year_name" type="text"
+                                            placeholder="Contoh: 2026/2027"
+                                            class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm transition focus:border-blue-500 focus:bg-white focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:focus:bg-slate-900" />
+                                        <InputError :message="termForm.errors.year_name" />
+                                    </div>
+
+                                    <div>
+                                        <label for="semester"
+                                            class="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                            Semester
+                                        </label>
+                                        <select id="semester" v-model="termForm.semester"
+                                            class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm transition focus:border-blue-500 focus:bg-white focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800">
+                                            <option :value="1">Semester 1</option>
+                                            <option :value="2">Semester 2</option>
+                                        </select>
+                                        <InputError :message="termForm.errors.semester" />
+                                    </div>
+
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label for="starts_on"
+                                                class="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                                Tanggal Mulai
+                                            </label>
+                                            <input id="starts_on" v-model="termForm.starts_on" type="date"
+                                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm transition focus:border-blue-500 focus:bg-white focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800" />
+                                            <InputError :message="termForm.errors.starts_on" />
+                                        </div>
+
+                                        <div>
+                                            <label for="ends_on"
+                                                class="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                                Tanggal Selesai
+                                            </label>
+                                            <input id="ends_on" v-model="termForm.ends_on" type="date"
+                                                class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm transition focus:border-blue-500 focus:bg-white focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800" />
+                                            <InputError :message="termForm.errors.ends_on" />
+                                        </div>
+                                    </div>
+
+                                    <InputError :message="statusError" />
+
+                                    <div
+                                        class="flex justify-end gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+                                        <button type="button" @click="closeModal"
+                                            class="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+                                            Batal
+                                        </button>
+
+                                        <button type="submit" :disabled="termForm.processing"
+                                            class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                                            {{ termForm . processing ? 'Menyimpan...' : 'Simpan Periode' }}
+                                        </button>
+                                    </div>
+                                </form>
+                            </template>
+
+                            <template v-else>
+                                <div class="p-6">
+                                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                                        :class="modal === 'activate'
+                                            ?
+                                            'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400' :
+                                            'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'">
+                                        <svg v-if="modal === 'activate'" class="h-7 w-7" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                                        </svg>
+                                        <svg v-else class="h-7 w-7" fill="none" stroke="currentColor"
+                                            stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+                                        </svg>
+                                    </div>
+
+                                    <div class="mt-4 text-center">
+                                        <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                                            {{ modal === 'activate' ? 'Aktifkan Semester?' : 'Tutup Semester?' }}
+                                        </h3>
+
+                                        <p class="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                                            {{ modal === 'activate'
+                                                ? 'Apakah kamu yakin ingin mengaktifkan periode akademik ini?'
+                                                : 'Apakah kamu yakin ingin menutup periode akademik ini?' }}
+                                        </p>
+
+                                        <div v-if="selectedTerm"
+                                            class="mt-4 rounded-xl bg-slate-50 p-4 text-left dark:bg-slate-800">
+                                            <p class="text-xs font-semibold text-slate-400">
+                                                Periode yang dipilih
+                                            </p>
+                                            <p class="mt-1 text-sm font-bold text-slate-800 dark:text-white">
+                                                Tahun Ajaran {{ selectedTerm . year_name }}
+                                            </p>
+                                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                                Semester {{ selectedTerm . semester }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-6 flex justify-center gap-3">
+                                        <button type="button" @click="closeModal" :disabled="actionProcessing"
+                                            class="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+                                            Batal
+                                        </button>
+
+                                        <button type="button" @click="confirmAction" :disabled="actionProcessing"
+                                            class="rounded-xl px-5 py-2.5 text-xs font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                                            :class="modal === 'activate'
+                                                ?
+                                                'bg-blue-600 hover:bg-blue-700' :
+                                                'bg-red-600 hover:bg-red-700'">
+                                            {{ (actionProcessing ? 'Memproses...' : modal === 'activate') ? 'Ya, Aktifkan' : 'Ya, Tutup Semester' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </Transition>
+                </div>
+            </Transition>
+        </Teleport>
+    </AcademicPage>
 </template>

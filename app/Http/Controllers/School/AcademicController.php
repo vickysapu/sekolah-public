@@ -17,44 +17,41 @@ use Inertia\Inertia;
 
 class AcademicController extends Controller
 {
-    public function index(AcademicService $service)
+    /** Fitur 1: tahun ajaran dan semester */
+    public function index()
     {
-        $classrooms = Classroom::with([
-            'classSubjects.subject:id,name',
-            'classSubjects.teacher.user:id,name',
-        ])
-            ->withCount(['enrollments as active_students_count' => fn ($q) => $q->where('status', 'active')])
-            ->orderByDesc('year_name')->orderBy('name')->limit(200)->get()
-            ->map(fn ($c) => [
-                'id' => $c->id,
-                'year_name' => $c->year_name,
-                'name' => $c->name,
-                'grade' => $c->grade,
-                'locked' => $service->yearClosed($c->year_name),
-                'active_students_count' => $c->active_students_count,
-                'assignments' => $c->classSubjects->map(fn ($l) => [
-                    'id' => $l->id,
-                    'subject' => $l->subject->name,
-                    'teacher' => $l->teacher?->user?->name,
-                ])->values(),
-            ]);
-
         return Inertia::render('School/Academic/Index', [
             'terms' => AcademicTerm::orderByDesc('year_name')->orderBy('semester')->get()->map(fn ($t) => [
                 'id' => $t->id, 'year_name' => $t->year_name, 'semester' => $t->semester,
                 'starts_on' => $t->starts_on->toDateString(), 'ends_on' => $t->ends_on->toDateString(),
                 'status' => $t->status,
             ]),
-            'classrooms' => $classrooms,
+        ]);
+    }
+
+    /** Fitur 2: kelas dan mata pelajaran */
+    public function classrooms(AcademicService $service)
+    {
+        return Inertia::render('School/Academic/Classrooms', [
+            'classrooms' => $this->classroomList($service),
             'subjects' => Subject::orderBy('name')->get(['id', 'code', 'name']),
-            'teachers' => SchoolMember::where('school_id', Tenant::id())
-                ->where('role', 'teacher')->where('status', 'active')
-                ->with('user:id,name')->limit(500)->get()
-                ->map(fn ($m) => ['id' => $m->id, 'name' => $m->user->name]),
-            'students' => SchoolMember::where('school_id', Tenant::id())
-                ->where('role', 'student')->where('status', 'active')
-                ->with('user:id,name')->limit(500)->get()
-                ->map(fn ($m) => ['id' => $m->id, 'name' => $m->user->name, 'nis' => $m->nis]),
+        ]);
+    }
+
+    /** Fitur 3: penugasan guru */
+    public function assignments(AcademicService $service)
+    {
+        return Inertia::render('School/Academic/Assignments', [
+            'classrooms' => $this->classroomList($service),
+            'subjects' => Subject::orderBy('name')->get(['id', 'name']),
+            'teachers' => $this->members('teacher'),
+        ]);
+    }
+
+    /** Fitur 4: kalender akademik */
+    public function calendar(AcademicService $service)
+    {
+        return Inertia::render('School/Academic/Calendar', [
             'events' => AcademicEvent::orderByDesc('starts_on')->limit(200)->get()->map(fn ($e) => [
                 'id' => $e->id,
                 'year_name' => $e->year_name,
@@ -65,6 +62,15 @@ class AcademicController extends Controller
                 'description' => $e->description,
                 'locked' => $service->yearClosed($e->year_name),
             ]),
+        ]);
+    }
+
+    /** Fitur 5: keanggotaan siswa dan riwayat kelas */
+    public function enrollments(AcademicService $service)
+    {
+        return Inertia::render('School/Academic/Enrollments', [
+            'classrooms' => $this->classroomList($service),
+            'students' => $this->members('student'),
             'enrollments' => ClassroomEnrollment::with(['classroom:id,name,year_name', 'student.user:id,name'])
                 ->orderByDesc('id')->limit(300)->get()
                 ->map(fn ($en) => [
@@ -82,6 +88,35 @@ class AcademicController extends Controller
                 ]),
         ]);
     }
+
+    private function classroomList(AcademicService $service)
+    {
+        return Classroom::with(['classSubjects.subject:id,name', 'classSubjects.teacher.user:id,name'])
+            ->withCount(['enrollments as active_students_count' => fn ($q) => $q->where('status', 'active')])
+            ->orderByDesc('year_name')->orderBy('name')->limit(200)->get()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'year_name' => $c->year_name,
+                'name' => $c->name,
+                'grade' => $c->grade,
+                'locked' => $service->yearClosed($c->year_name),
+                'active_students_count' => $c->active_students_count,
+                'assignments' => $c->classSubjects->map(fn ($l) => [
+                    'id' => $l->id,
+                    'subject' => $l->subject->name,
+                    'teacher' => $l->teacher?->user?->name,
+                ])->values(),
+            ]);
+    }
+
+    private function members(string $role)
+    {
+        return SchoolMember::where('school_id', Tenant::id())
+            ->where('role', $role)->where('status', 'active')
+            ->with('user:id,name')->limit(500)->get()
+            ->map(fn ($m) => ['id' => $m->id, 'name' => $m->user->name, 'nis' => $m->nis]);
+    }
+
 
     public function storeTerm(Request $request, AcademicService $service)
     {
