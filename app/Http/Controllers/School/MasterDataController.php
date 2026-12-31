@@ -186,8 +186,9 @@ class MasterDataController extends Controller
 
         $child = SchoolMember::where('role', 'student')
             ->where('school_id', Tenant::id())
-            ->where(function ($q) use ($d['siswa']) {
-                $q->where('nis', $d['siswa'])->orWhereHas('user', fn ($u) => $u->where('name', $d['siswa']));
+            ->where(function ($q) use ($d) {
+                $q->where('nis', $d['siswa'])
+                ->orWhereHas('user', fn ($u) => $u->where('name', $d['siswa']));
             })
             ->first();
 
