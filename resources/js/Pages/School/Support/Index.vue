@@ -24,9 +24,9 @@ const sendKb = () => kbForm.post(route('school.support.kb.store'), { preserveScr
 const sendComment = (id) => getCommentForm(id).post(route('school.support.tickets.comment', id), { preserveScroll: true, onSuccess: () => getCommentForm(id).reset() });
 const setStatus = (id, status) => router.patch(route('school.support.tickets.status', id), { status }, { preserveScroll: true });
 
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
-const field = 'w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900';
-const btn = 'rounded-md bg-indigo-600 px-4 py-1.5 text-sm text-white hover:bg-indigo-700 disabled:opacity-50';
+const box = 'panel';
+const field = 'field';
+const btn = 'btn';
 </script>
 
 <template>
@@ -105,7 +105,7 @@ const btn = 'rounded-md bg-indigo-600 px-4 py-1.5 text-sm text-white hover:bg-in
                         <select v-model="kbForm.visibility" :class="field">
                             <option value="school">Panduan Sekolah</option>
                             <option value="internal">Panduan Internal</option>
-                            <option value="public">Artikel Publik</option>
+                            
                         </select>
                         <input v-model="kbForm.category" placeholder="Kategori" :class="field" />
                     </div>

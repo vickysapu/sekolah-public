@@ -19,12 +19,18 @@ class RoleService
 
     public function within(?SchoolMember $actor, array $permissions): bool
     {
-        return $actor?->role === 'admin' || array_diff($permissions, Permissions::forMember($actor)) === [];
+        return array_diff($permissions, Permissions::forMember($actor)) === [];
+    }
+
+    /** Izin role yang sedang berlaku (yang dicabut dari sekolah diabaikan). */
+    private function effective(SchoolRole $role): array
+    {
+        return array_values(array_intersect($role->permissions, Permissions::forSchool($role->school_id)));
     }
 
     public function canAssign(?SchoolMember $actor, SchoolRole $role): bool
     {
-        return $role->key !== 'admin' && $this->within($actor, $role->permissions);
+        return $actor !== null && $role->key !== 'admin' && $this->within($actor, $this->effective($role));
     }
 
     public function create(SchoolMember $actor, array $data): SchoolRole
@@ -42,11 +48,14 @@ class RoleService
     public function update(SchoolMember $actor, SchoolRole $role, array $data): void
     {
         $this->assertEditable($actor, $role);
-        $permissions = array_values(array_unique($data['permissions']));
-        if (array_diff($permissions, Permissions::all()) || ! $this->within($actor, $permissions)) {
+        $submitted = array_values(array_unique($data['permissions']));
+        if (! $this->within($actor, $submitted)) {
             throw ValidationException::withMessages(['permissions' => 'Ada permission yang tidak boleh diberikan.']);
         }
         $before = $role->permissions;
+        // yang sedang dicabut tetap disimpan, aktif lagi bila diberikan kembali
+        $dormant = array_diff($before, Permissions::forSchool($role->school_id));
+        $permissions = array_values(array_unique([...$submitted, ...$dormant]));
         $role->update(['name' => $data['name'], 'permissions' => $permissions]);
         AuditLogger::record('role.updated', $role, [
             'added' => array_values(array_diff($permissions, $before)),
@@ -67,6 +76,6 @@ class RoleService
     private function assertEditable(SchoolMember $actor, SchoolRole $role): void
     {
         $own = $actor->school_role_id === $role->id && $actor->role !== 'admin';
-        abort_if($role->key === 'admin' || $own || ! $this->within($actor, $role->permissions), 403);
+        abort_if($role->key === 'admin' || $own || ! $this->within($actor, $this->effective($role)), 403);
     }
 }

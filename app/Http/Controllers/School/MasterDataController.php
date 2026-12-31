@@ -126,9 +126,7 @@ class MasterDataController extends Controller
         $type = $this->type($r);
         $person = $this->people->save(new SchoolPerson(['type' => $type]), $r->payload());
 
-        return redirect()
-            ->route('school.master.show', ['type' => $type, 'person' => $person->id])
-            ->with('status', 'Data disimpan.');
+        return back()->with('status', 'Data disimpan.');
     }
 
     public function update(StorePersonRequest $r)

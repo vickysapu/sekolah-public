@@ -4,7 +4,7 @@ namespace App\Support;
 use App\Models\{SchoolMember, SchoolRole};
 use Illuminate\Support\Facades\DB;
 
-/** Semua permission dan arah route-nya dibaca dari database. */
+/** Permission dibaca dari database, dibatasi oleh izin yang diberikan Administrator Pusat ke sekolah. */
 class Permissions
 {
     public static function all(): array
@@ -14,7 +14,12 @@ class Permissions
 
     public static function registry(): array { return self::all(); }
 
-    public static function grantable(?string $baseType = null): array { return self::all(); }
+    /** Izin sekolah. Tidak di-cache, supaya pencabutan langsung berlaku. */
+    public static function forSchool(int $schoolId): array
+    {
+        return DB::table('school_permissions as s')->join('permissions as p', 'p.id', '=', 's.permission_id')
+            ->where('s.school_id', $schoolId)->orderBy('p.name')->pluck('p.name')->all();
+    }
 
     /** @return array<string,string> route => permission */
     public static function routeMap(): array
@@ -28,15 +33,17 @@ class Permissions
         if ($member === null || $member->status !== 'active') {
             return [];
         }
-        // pemilik sekolah: satu-satunya yang penuh, agar ada yang bisa membuat role
+        $granted = self::forSchool($member->school_id);
+
+        // Admin sekolah hanya mendapat apa yang diberikan ke sekolahnya.
         if ($member->role === 'admin') {
-            return self::all();
+            return $granted;
         }
         $role = $member->school_role_id
             ? SchoolRole::withoutGlobalScopes()->where('school_id', $member->school_id)->find($member->school_role_id)
             : null;
 
-        return array_values(array_intersect($role->permissions ?? [], self::all()));
+        return array_values(array_intersect($role->permissions ?? [], $granted));
     }
 
     public static function allows(?SchoolMember $member, string $permission): bool

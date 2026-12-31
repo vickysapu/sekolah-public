@@ -56,6 +56,8 @@ class SchoolApiController extends Controller
         }
 
         $school = School::where('status', 'active')->findOrFail($schoolId);
+        abort_unless(in_array('api.webhooks', \App\Support\Permissions::forSchool($school->id), true), 403);
+
         $data = $request->validate([
             'event_id' => ['required', 'string', 'max:120'],
             'event_type' => ['required', 'string', 'max:80'],

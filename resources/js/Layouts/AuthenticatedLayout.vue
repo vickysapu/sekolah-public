@@ -138,7 +138,8 @@ const groups = computed(() => {
     if (user.value?.is_super_admin) {
         home.items.push(
             item('Verifikasi sekolah', 'admin.schools.index', null, 'school'),
-            item('Permission', 'admin.permissions.index', null, 'permissions')
+            item('Permission', 'admin.permissions.index', null, 'permissions'),
+            item('Izin sekolah', 'admin.school-access.index', null, 'school')
         );
         return [home];
     }

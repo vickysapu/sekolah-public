@@ -160,7 +160,7 @@ class SupportController extends Controller
     public function storeArticle(Request $request)
     {
         $data = $request->validate([
-            'visibility' => ['required', Rule::in(KbArticle::VISIBILITIES)],
+            'visibility' => ['required', Rule::in(['school', 'internal'])],
             'category' => ['required', 'string', 'max:80'],
             'title' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:10000'],

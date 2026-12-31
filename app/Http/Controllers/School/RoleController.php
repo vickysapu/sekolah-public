@@ -18,16 +18,15 @@ class RoleController extends Controller
     {
         $this->roles->ensureSystemRoles(Tenant::id());
         $actor = $request->attributes->get('membership');
-        $all = Permissions::all();
+        $granted = Permissions::forSchool(Tenant::id());
 
         return Inertia::render('School/Roles/Index', [
-            'catalog' => DB::table('permissions')->orderBy('group')->get()
-                ->map(fn ($p) => ['name' => $p->name, 'group' => $p->group, 'label' => $p->label ?? $p->name, 'sensitive' => false]),
-            'newPermissions' => [],
+            'catalog' => DB::table('permissions')->whereIn('name', $granted)->orderBy('group')->get()
+                ->map(fn ($p) => ['name' => $p->name, 'group' => $p->group, 'label' => $p->label ?? $p->name]),
             'roles' => SchoolRole::orderByDesc('is_system')->orderBy('name')->get()->map(fn ($r) => [
                 'id' => $r->id, 'name' => $r->name, 'base_type' => $r->base_type, 'is_system' => $r->is_system,
-                'locked' => $r->key === 'admin', 'grantable' => $all,
-                'permissions' => $r->key === 'admin' ? $all : $r->permissions,
+                'locked' => $r->key === 'admin',
+                'permissions' => $r->key === 'admin' ? $granted : array_values(array_intersect($r->permissions, $granted)),
             ]),
             'mine' => $actor->role === 'admin' ? null : Permissions::forMember($actor),
         ]);

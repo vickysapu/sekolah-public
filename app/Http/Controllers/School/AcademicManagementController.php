@@ -186,6 +186,8 @@ class AcademicManagementController extends Controller
         $member = $request->attributes->get('membership');
         $card = ReportCard::with(['term', 'classroom', 'student.user'])->findOrFail($id);
 
+        abort_if($member->role === 'parent', 403); // orang tua memakai portal orang tua
+
         if ($member->role === 'student') {
             abort_unless($card->student_member_id === $member->id && $card->status === 'published', 403);
         }

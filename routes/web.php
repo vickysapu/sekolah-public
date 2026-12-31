@@ -234,4 +234,5 @@ require __DIR__.'/data_master.php';
 require __DIR__.'/belajar.php';
 require __DIR__.'/admin_permissions.php';
 require __DIR__.'/layanan.php';
+require __DIR__.'/admin_school_access.php';
 require __DIR__.'/auth.php';

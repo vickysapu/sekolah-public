@@ -78,3 +78,8 @@
   }
   .bubble { display: none; }
 }
+@layer components {
+    .panel { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900; }
+    .field { @apply w-full rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100; }
+    .btn { @apply inline-flex items-center justify-center rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50; }
+}

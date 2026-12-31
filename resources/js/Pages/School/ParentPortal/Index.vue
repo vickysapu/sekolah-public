@@ -12,7 +12,7 @@ const selectChild = (e) => {
     router.get(route('school.parent.index'), { student_id: e.target.value }, { preserveState: true });
 };
 
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
+const box = 'panel';
 </script>
 
 <template>

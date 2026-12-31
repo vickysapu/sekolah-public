@@ -21,8 +21,8 @@ const apply = () => {
     }, { preserveState: true });
 };
 
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
-const field = 'w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900';
+const box = 'panel';
+const field = 'field';
 </script>
 
 <template>

@@ -28,6 +28,9 @@ class AuthenticateSchoolApiKey
             abort(403, 'Scope API tidak mencukupi.');
         }
 
+        $izin = ['academic.read' => 'api.classrooms', 'students.read' => 'api.students'][$scope] ?? null;
+        abort_unless($izin && in_array($izin, \App\Support\Permissions::forSchool($school->id), true), 403, 'Sekolah belum diberi izin API.');
+
         $key->forceFill(['last_used_at' => now()])->save();
         Tenant::set($school->id);
         $request->attributes->set('api_key', $key);

@@ -65,6 +65,7 @@ class GradeFeatureController extends Controller
         $termId = $request->integer('academic_term_id');
         $components = $selected ? GradeComponent::where('academic_term_id', $termId)
             ->where('class_subject_id', $selected->id)->orderBy('id')->get(['id', 'name', 'weight']) : collect();
+        abort_if($member->role === 'parent', 403);
         $isStudent = $member->role === 'student';
 
         return Inertia::render('School/Grades/Index', [
@@ -115,6 +116,7 @@ class GradeFeatureController extends Controller
             'templates' => $this->templates(),
             'reportCards' => ReportCard::with(['term:id,year_name,semester', 'classroom:id,name', 'student.user:id,name'])
                 ->when($isStudent, fn ($q) => $q->where('student_member_id', $member->id)->where('status', 'published'))
+                ->when($member->role === 'parent', fn ($q) => $q->whereRaw('1 = 0'))
                 ->when($member->role === 'teacher', fn ($q) => $q->whereIn('classroom_id', $cs->pluck('classroom_id')))
                 ->orderByDesc('id')->limit(100)->get()
                 ->map(fn ($r) => [

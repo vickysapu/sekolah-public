@@ -4,7 +4,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
-const nav = computed(() => page.props.nav ?? { permissions: [] });
+const nav = computed(() => page.props.auth.nav ?? { routes: [] });
 
 const shortcuts = computed(() =>
     [

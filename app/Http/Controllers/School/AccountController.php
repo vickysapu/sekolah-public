@@ -51,7 +51,9 @@ class AccountController extends Controller
     {
         $service->create(School::findOrFail(Tenant::id()), $request->validated(), $request->validated('role'));
 
-        return back()->with('status', 'Akun dibuat.');
+        return back()->with('status', $service->inviteFailed
+            ? 'Akun dibuat, tetapi email gagal terkirim. Gunakan tombol Kirim ulang undangan.'
+            : 'Akun dibuat.');
     }
 
     public function status(Request $request, int $id)

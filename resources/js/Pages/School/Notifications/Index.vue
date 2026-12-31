@@ -28,9 +28,9 @@ const togglePref = (p, key) => {
     }, { preserveScroll: true });
 };
 
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
-const field = 'w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900';
-const btn = 'rounded-md bg-indigo-600 px-4 py-1.5 text-sm text-white hover:bg-indigo-700 disabled:opacity-50';
+const box = 'panel';
+const field = 'field';
+const btn = 'btn';
 </script>
 
 <template>

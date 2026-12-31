@@ -81,6 +81,22 @@ class AccountService
         $user->notify(new AccountInvitation($token, $school));
     }
 
+    public bool $inviteFailed = false;
+
+    public function sendInvitation(User $user, School $school): bool
+    {
+        try {
+            $token = Password::broker('invitations')->createToken($user);
+            $user->notify(new AccountInvitation($token, $school));
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     protected function generateUsername(School $school, string $name, ?string $nis): string
     {
         $base = $nis ? Str::slug($nis, '.').'.'.$school->code : Str::slug($name, '.');
