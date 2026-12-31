@@ -20,7 +20,7 @@ class SupportController extends Controller
     {
         $member = $request->attributes->get('membership');
         $user = $request->user();
-        $canManage = Permissions::allows($member, 'support.manage');
+        $canManage = Permissions::route($member, 'school.support.tickets.status');
         $q = trim((string) $request->query('q', ''));
 
         $tickets = SupportTicket::with(['creator:id,name', 'comments.user:id,name'])
@@ -117,7 +117,7 @@ class SupportController extends Controller
     public function comment(int $id, Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'support.manage');
+        $canManage = Permissions::route($member, 'school.support.tickets.status');
         $ticket = SupportTicket::findOrFail($id);
 
         abort_unless($canManage || $ticket->created_by_user_id === $request->user()->id, 403);

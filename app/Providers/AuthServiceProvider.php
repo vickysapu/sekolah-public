@@ -23,11 +23,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        foreach (Permissions::all() as $permission) {
-            Gate::define($permission, fn ($user) => Permissions::allows(
-                request()->attributes->get('membership'), $permission
-            ));
-        }
 
         Gate::define('platform.review', fn ($user) => $user->is_super_admin && $user->status === 'active');
     }

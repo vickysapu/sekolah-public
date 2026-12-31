@@ -29,15 +29,22 @@ class AcademicController extends Controller
         ]);
     }
 
-    /** Fitur 2: kelas dan mata pelajaran */
+    /** Fitur 2: kelas */
     public function classrooms(AcademicService $service)
     {
         return Inertia::render('School/Academic/Classrooms', [
             'classrooms' => $this->classroomList($service),
-            'subjects' => Subject::orderBy('name')->get(['id', 'code', 'name']),
         ]);
     }
 
+    /** Fitur 3: mata pelajaran */
+    public function subjects()
+    {
+        return Inertia::render('School/Academic/Subjects', [
+            'subjects' => Subject::orderBy('name')->get(['id', 'code', 'name']),
+        ]);
+    }
+    
     /** Fitur 3: penugasan guru */
     public function assignments(AcademicService $service)
     {

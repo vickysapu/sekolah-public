@@ -1,75 +1,84 @@
 <script setup>
+import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { reactive, ref } from 'vue';
 import axios from 'axios';
+import { field, primary, secondary } from './questionMeta';
 
-const props = defineProps({
-    exam: Object,
-    attempt: Object,
-    questions: Array,
-    answers: Object,
-});
+const props = defineProps({ exam: Object, attempt: Object, questions: Array, answers: Object });
 
 const localAnswers = reactive({ ...(props.answers || {}) });
 const saveStatus = ref('Tersimpan');
+const confirming = ref(false);
+const submitting = ref(false);
+const active = computed(() => props.attempt.status === 'in_progress');
+const answered = computed(() => props.questions.filter(q => String(localAnswers[q.id] ?? '').trim()).length);
 
-const autosave = async (questionId) => {
+const now = ref(Date.now());
+const timer = setInterval(() => (now.value = Date.now()), 1000);
+onBeforeUnmount(() => clearInterval(timer));
+const remaining = computed(() => {
+    const s = Math.max(0, Math.floor((new Date(props.attempt.expires_at) - now.value) / 1000));
+    return [s / 3600, (s % 3600) / 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+});
+
+const pending = new Set();
+const autosave = id => {
     saveStatus.value = 'Menyimpan...';
-    try {
-        await axios.post(route('school.exams.autosave', props.attempt.id), {
-            question_id: questionId,
-            answer_text: localAnswers[questionId] ?? '',
-        });
-        saveStatus.value = 'Tersimpan';
-    } catch {
-        saveStatus.value = 'Gagal menyimpan (cek koneksi)';
-    }
+    const request = axios
+        .post(route('school.exams.autosave', props.attempt.id), { question_id: id, answer_text: localAnswers[id] ?? '' })
+        .then(() => (saveStatus.value = 'Tersimpan'))
+        .catch(() => (saveStatus.value = 'Gagal menyimpan (cek koneksi)'))
+        .finally(() => pending.delete(request));
+    pending.add(request);
 };
 
-const submitExam = () => {
-    router.post(route('school.exams.submit', props.attempt.id));
+const submitExam = async () => {
+    submitting.value = true;
+    await Promise.all(pending);
+    router.post(route('school.exams.submit', props.attempt.id), {}, { onFinish: () => (submitting.value = false) });
 };
+
+const choices = q => q.type === 'true_false'
+    ? [{ value: 'true', label: 'Benar' }, { value: 'false', label: 'Salah' }]
+    : q.type === 'multiple_choice' && q.options ? q.options.map(o => ({ value: o, label: o })) : null;
 </script>
 
 <template>
     <Head :title="exam.title" />
     <AuthenticatedLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">{{ exam.title }}</h2>
-                <span class="text-xs text-gray-500">Batas waktu server: {{ attempt.expires_at }} · {{ saveStatus }}</span>
-            </div>
-        </template>
-
-        <div class="mx-auto max-w-3xl space-y-6 px-4 py-6 text-gray-800 dark:text-gray-200">
-            <div v-if="attempt.status !== 'in_progress'" class="rounded-lg border border-green-300 bg-green-50 p-4 text-sm dark:bg-green-900/20">
-                Ujian telah dikumpulkan ({{ attempt.status }}).
-                <span v-if="attempt.total_score !== null">Skor Anda: <strong>{{ attempt.total_score }}</strong></span>
+        <div class="mx-auto max-w-3xl space-y-4 px-4 py-6 text-gray-800 dark:text-gray-200">
+            <div class="sticky top-[84px] z-20 flex items-center justify-between gap-3 rounded-2xl bg-blue-600 p-4 text-white shadow-lg">
+                <div>
+                    <h2 class="font-bold">{{ exam.title }}</h2>
+                    <p class="text-xs text-blue-100">{{ answered }} dari {{ questions.length }} dijawab · {{ saveStatus }}</p>
+                </div>
+                <p v-if="active" class="text-xl font-bold tabular-nums">{{ remaining }}</p>
             </div>
 
-            <div v-for="(q, idx) in questions" :key="q.id" class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-                <p class="text-sm font-medium">{{ idx + 1 }}. {{ q.prompt }} <span class="text-xs text-gray-500">({{ q.points }} poin)</span></p>
+            <p v-if="exam.instructions" class="whitespace-pre-line rounded-2xl bg-blue-50 p-4 text-sm dark:bg-blue-900/20">{{ exam.instructions }}</p>
+            <p v-if="!active" class="rounded-2xl bg-emerald-50 p-4 text-sm dark:bg-emerald-900/20">
+                Ujian telah dikumpulkan.<span v-if="attempt.total_score !== null"> Skor Anda: <strong>{{ attempt.total_score }}</strong></span>
+            </p>
 
-                <div v-if="q.type === 'multiple_choice' && q.options" class="mt-2 space-y-1 text-sm">
-                    <label v-for="opt in q.options" :key="opt" class="flex items-center gap-2">
-                        <input type="radio" :name="'q_' + q.id" :value="opt" v-model="localAnswers[q.id]" :disabled="attempt.status !== 'in_progress'" @change="autosave(q.id)" />
-                        <span>{{ opt }}</span>
+            <section v-for="(q, i) in questions" :key="q.id" class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <p class="text-sm font-semibold">{{ i + 1 }}. {{ q.prompt }} <span class="text-xs font-normal text-gray-500">({{ q.points }} poin)</span></p>
+                <div v-if="choices(q)" class="mt-3 space-y-2">
+                    <label v-for="c in choices(q)" :key="c.value" class="flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm" :class="localAnswers[q.id] === c.value ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'">
+                        <input v-model="localAnswers[q.id]" type="radio" :name="`q_${q.id}`" :value="c.value" :disabled="!active" @change="autosave(q.id)" />
+                        {{ c.label }}
                     </label>
                 </div>
+                <textarea v-else v-model="localAnswers[q.id]" rows="3" placeholder="Tulis jawaban..." class="mt-3" :class="field" :disabled="!active" @change="autosave(q.id)" />
+            </section>
 
-                <div v-else-if="q.type === 'true_false'" class="mt-2 flex gap-4 text-sm">
-                    <label class="flex items-center gap-1"><input type="radio" :name="'q_' + q.id" value="true" v-model="localAnswers[q.id]" :disabled="attempt.status !== 'in_progress'" @change="autosave(q.id)" /> Benar</label>
-                    <label class="flex items-center gap-1"><input type="radio" :name="'q_' + q.id" value="false" v-model="localAnswers[q.id]" :disabled="attempt.status !== 'in_progress'" @change="autosave(q.id)" /> Salah</label>
-                </div>
-
-                <textarea v-else v-model="localAnswers[q.id]" :disabled="attempt.status !== 'in_progress'" @blur="autosave(q.id)" rows="3" class="mt-2 w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900" placeholder="Tulis jawaban..." />
-            </div>
-
-            <div v-if="attempt.status === 'in_progress'" class="flex justify-end">
-                <button @click="submitExam" class="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-                    Kumpulkan Ujian
-                </button>
+            <div v-if="active" class="flex flex-wrap items-center justify-end gap-3">
+                <template v-if="confirming">
+                    <p class="text-sm">Kumpulkan sekarang? {{ questions.length - answered }} soal belum dijawab.</p>
+                    <button type="button" :class="secondary" @click="confirming = false">Periksa lagi</button>
+                    <button type="button" :class="primary" :disabled="submitting" @click="submitExam">Ya, kumpulkan</button>
+                </template>
+                <button v-else type="button" :class="primary" @click="confirming = true">Kumpulkan ujian</button>
             </div>
         </div>
     </AuthenticatedLayout>

@@ -1,50 +1,26 @@
 <?php
-
 namespace App\Support;
 
-use App\Models\SchoolMember;
-use App\Models\SchoolRole;
-use Illuminate\Support\Facades\Route;
+use App\Models\{SchoolMember, SchoolRole};
+use Illuminate\Support\Facades\DB;
 
+/** Semua permission dan arah route-nya dibaca dari database. */
 class Permissions
 {
-    public const EDITABLE_ROLES = ['teacher', 'student', 'parent'];
-
     public static function all(): array
     {
-        return array_values(array_unique(array_merge(...array_values(config('permissions.roles')))));
+        return DB::table('permissions')->orderBy('group')->orderBy('name')->pluck('name')->all();
     }
 
-    public static function registry(): array
-    {
-        $fromRoutes = [];
-        foreach (Route::getRoutes() as $route) {
-            foreach ($route->gatherMiddleware() as $m) {
-                if (is_string($m) && str_starts_with($m, 'permission:')) {
-                    array_push($fromRoutes, ...explode(',', substr($m, 11)));
-                }
-            }
-        }
+    public static function registry(): array { return self::all(); }
 
-        return array_values(array_unique(array_merge(self::all(), $fromRoutes)));
-    }
+    public static function grantable(?string $baseType = null): array { return self::all(); }
 
-    public static function grantable(string $baseType): array
+    /** @return array<string,string> route => permission */
+    public static function routeMap(): array
     {
-        return match ($baseType) {
-            'student', 'parent' => config("permissions.roles.$baseType"),
-            default => array_values(array_diff(self::registry(), config('permissions.self_service'))),
-        };
-    }
-
-    public static function assignable(string $role): array
-    {
-        return array_values(array_diff(self::grantable($role), config('permissions.sensitive')));
-    }
-
-    public static function roleHas(string $role, string $permission): bool
-    {
-        return in_array($permission, config("permissions.roles.$role", []), true);
+        return DB::table('permission_routes as r')->join('permissions as p', 'p.id', '=', 'r.permission_id')
+            ->pluck('p.name', 'r.route_name')->all();
     }
 
     public static function forMember(?SchoolMember $member): array
@@ -52,15 +28,15 @@ class Permissions
         if ($member === null || $member->status !== 'active') {
             return [];
         }
-
+        // pemilik sekolah: satu-satunya yang penuh, agar ada yang bisa membuat role
         if ($member->role === 'admin') {
-            return self::grantable('admin');
+            return self::all();
         }
+        $role = $member->school_role_id
+            ? SchoolRole::withoutGlobalScopes()->where('school_id', $member->school_id)->find($member->school_role_id)
+            : null;
 
-        $role = self::roleOf($member);
-        $granted = $role ? $role->permissions : config("permissions.roles.{$member->role}", []);
-
-        return array_values(array_intersect($granted, self::grantable($member->role)));
+        return array_values(array_intersect($role->permissions ?? [], self::all()));
     }
 
     public static function allows(?SchoolMember $member, string $permission): bool
@@ -68,12 +44,15 @@ class Permissions
         return in_array($permission, self::forMember($member), true);
     }
 
-    protected static function roleOf(SchoolMember $member): ?SchoolRole
+    public static function route(?SchoolMember $member, string $route): bool
     {
-        $query = SchoolRole::withoutGlobalScopes()->where('school_id', $member->school_id);
+        $permission = self::routeMap()[$route] ?? null;
 
-        return $member->school_role_id
-            ? $query->find($member->school_role_id) ?? new SchoolRole(['permissions' => []])
-            : $query->where('key', $member->role)->first();
+        return $permission !== null && self::allows($member, $permission);
+    }
+
+    public static function routesFor(?SchoolMember $member): array
+    {
+        return array_keys(array_intersect(self::routeMap(), self::forMember($member)));
     }
 }

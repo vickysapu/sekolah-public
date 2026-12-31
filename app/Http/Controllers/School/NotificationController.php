@@ -19,7 +19,7 @@ class NotificationController extends Controller
     {
         $member = $request->attributes->get('membership');
         $user = $request->user();
-        $canAnnounce = Permissions::allows($member, 'announcements.manage');
+        $canAnnounce = Permissions::route($member, 'school.announcements.store');
 
         $notifications = SchoolNotification::where('user_id', $user->id)
             ->orderByDesc('id')

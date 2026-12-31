@@ -17,7 +17,7 @@ class LibraryController extends Controller
     public function index(Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'library.manage');
+        $canManage = Permissions::route($member, 'school.library.store');
         $search = trim((string) $request->query('q', ''));
         $category = trim((string) $request->query('category', ''));
 
@@ -81,7 +81,7 @@ class LibraryController extends Controller
     public function show(int $id, Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'library.manage');
+        $canManage = Permissions::route($member, 'school.library.store');
         $book = LibraryBook::findOrFail($id);
 
         abort_if(! $canManage && $book->status !== 'published', 403, 'Buku belum dipublikasikan.');
@@ -142,7 +142,7 @@ class LibraryController extends Controller
     public function file(int $id, Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'library.manage');
+        $canManage = Permissions::route($member, 'school.library.store');
         $book = LibraryBook::findOrFail($id);
 
         abort_if(! $canManage && $book->status !== 'published', 403, 'Buku belum dipublikasikan.');
@@ -167,7 +167,7 @@ class LibraryController extends Controller
     {
         $member = $request->attributes->get('membership');
         $book = LibraryBook::findOrFail($id);
-        abort_if(! Permissions::allows($member, 'library.manage') && $book->status !== 'published', 403);
+        abort_if(! Permissions::route($member, 'school.library.store') && $book->status !== 'published', 403);
 
         $data = $request->validate([
             'page_number' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -191,7 +191,7 @@ class LibraryController extends Controller
     {
         $member = $request->attributes->get('membership');
         $book = LibraryBook::findOrFail($id);
-        abort_if(! Permissions::allows($member, 'library.manage') && $book->status !== 'published', 403);
+        abort_if(! Permissions::route($member, 'school.library.store') && $book->status !== 'published', 403);
 
         $data = $request->validate([
             'current_page' => ['required', 'integer', 'min:1', 'max:10000'],

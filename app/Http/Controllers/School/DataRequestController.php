@@ -14,7 +14,7 @@ class DataRequestController extends Controller
 {
     public function index(Request $request)
     {
-        $canHandle = Permissions::allows($request->attributes->get('membership'), 'data.handle');
+        $canHandle = Permissions::route($request->attributes->get('membership'), 'school.requests.update');
 
         return Inertia::render('School/Requests/Index', [
             'canHandle' => $canHandle,

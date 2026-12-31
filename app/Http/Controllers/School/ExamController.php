@@ -21,7 +21,7 @@ class ExamController extends Controller
     public function index(Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'exams.manage');
+        $canManage = Permissions::route($member, 'school.exams.store');
 
         $csQuery = ClassSubject::with(['classroom:id,name,year_name', 'subject:id,name']);
         if ($member->role === 'teacher') {
@@ -72,21 +72,33 @@ class ExamController extends Controller
         return Inertia::render('School/Exams/Index', [
             'canManage' => $canManage,
             'isStudent' => $member->role === 'student',
-            'subjects' => Subject::orderBy('name')->get(['id', 'name']),
-            'questions' => $canManage ? Question::with('subject:id,name')->orderByDesc('id')->limit(200)->get()
-                ->map(fn ($q) => [
-                    'id' => $q->id,
-                    'subject' => $q->subject->name,
-                    'type' => $q->type,
-                    'difficulty' => $q->difficulty,
-                    'prompt' => $q->prompt,
-                    'points' => $q->points,
-                ]) : [],
+            'questions' => $canManage ? Question::orderByDesc('id')->limit(200)
+                ->get(['id', 'subject_id', 'topic', 'type', 'difficulty', 'prompt', 'points']) : [],
             'classSubjects' => $classSubjects->map(fn ($cs) => [
                 'id' => $cs->id,
+                'subject_id' => $cs->subject_id,
                 'label' => "{$cs->classroom->year_name} · {$cs->classroom->name} — {$cs->subject->name}",
             ])->values(),
             'exams' => $exams,
+        ]);
+    }
+    
+    public function questionBank()
+    {
+        return Inertia::render('School/Exams/QuestionBank', [
+            'subjects' => Subject::orderBy('name')->get(['id', 'name']),
+            'questions' => Question::with('subject:id,name')->orderByDesc('id')->limit(200)->get()
+                ->map(fn ($q) => [
+                    'id' => $q->id,
+                    'subject' => $q->subject->name,
+                    'topic' => $q->topic,
+                    'type' => $q->type,
+                    'difficulty' => $q->difficulty,
+                    'prompt' => $q->prompt,
+                    'options' => $q->options,
+                    'correct_answer' => $q->correct_answer,
+                    'points' => $q->points,
+                ]),
         ]);
     }
 

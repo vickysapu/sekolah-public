@@ -60,6 +60,7 @@ const iconPaths = {
     accounts: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M23 11h-6',
     academic: 'M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16',
     classroom: 'M3 21V5l9-3 9 3v16 M3 10h18 M9 21v-6h6v6',
+    subjects: 'M12 6v14 M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z',
     assignments: 'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
     calendar: 'M3 4h18v17H3z M16 2v4 M8 2v4 M3 10h18',
     guardians: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8a4 4 0 0 1 0 8 M20 16a4 4 0 0 1 3 4',
@@ -91,12 +92,13 @@ const menu = [
         items: [
             item('Akun', 'school.accounts.index', 'accounts.view', 'accounts'),
             item('Semester', 'school.academic.index', 'academic.view', 'academic', 'school.academic.index'),
-            item('Kelas dan mapel', 'school.academic.classrooms.index', 'academic.view', 'classroom'),
+            item('Kelas', 'school.academic.classrooms.index', 'academic.view', 'classroom'),
+            item('Mata pelajaran', 'school.academic.subjects.index', 'academic.view', 'subjects'),
             item('Penugasan guru', 'school.academic.assignments.index', 'academic.view', 'assignments'),
             item('Kalender akademik', 'school.academic.events.index', 'academic.view', 'calendar'),
             item('Keanggotaan siswa', 'school.academic.enrollments.index', 'academic.view', 'guardians'),
             item('Wali murid', 'school.guardians.index', 'guardians.manage', 'guardians'),
-            item('Hak akses', 'school.permissions.index', 'permissions.manage', 'permissions'),
+            item('Role & hak akses', 'school.roles.index', 'roles.manage', 'permissions'),
             item('Log audit', 'school.audit.index', 'audit.view', 'audit'),
             item('Pengaturan', 'school.settings.edit', 'school.settings', 'settings')
         ]
@@ -105,9 +107,13 @@ const menu = [
         title: 'Pembelajaran',
         items: [
             item('Perpustakaan', 'school.library.index', 'library.view', 'library'),
-            item('Materi dan tugas', 'school.learning.index', 'materials.view', 'learning'),
+            item('Materi', 'school.learning.index', 'materials.view', 'learning', 'school.learning.index'),
+            item('Tugas', 'school.learning.assignments.index', 'materials.view', 'assignments'),
             item('Ujian', 'school.exams.index', 'exams.view', 'exams'),
-            item('Nilai dan raport', 'school.grades.index', 'grades.view', 'grades'),
+            item('Bank soal', 'school.question-bank.index', 'exams.manage', 'library'),
+            item('Absensi', 'school.attendance.index', 'grades.manage', 'calendar'),
+            item('Nilai', 'school.grades.index', 'grades.view', 'grades', 'school.grades.index'),
+            item('Raport', 'school.reports.index', 'grades.view', 'library'),
             item('Portal orang tua', 'school.parent.index', 'parent.portal', 'parent')
         ]
     },
@@ -131,19 +137,20 @@ const groups = computed(() => {
 
     if (user.value?.is_super_admin) {
         home.items.push(
-            item('Verifikasi sekolah', 'admin.schools.index', null, 'school')
+            item('Verifikasi sekolah', 'admin.schools.index', null, 'school'),
+            item('Permission', 'admin.permissions.index', null, 'permissions')
         );
         return [home];
     }
 
-    const allowed = nav.value?.permissions ?? [];
+    const allowed = nav.value?.routes ?? [];
 
     return [
         home,
         ...menu
             .map(group => ({
                 ...group,
-                items: group.items.filter(i => allowed.includes(i.permission))
+                items: group.items.filter(i => allowed.includes(i.name))
             }))
             .filter(group => group.items.length)
     ];

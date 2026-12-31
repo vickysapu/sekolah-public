@@ -1,0 +1,1072 @@
+===== app\Support\Permissions.php ===== 
+<?php
+
+namespace App\Support;
+
+use App\Models\SchoolMember;
+use App\Models\SchoolRole;
+use Illuminate\Support\Facades\Route;
+
+class Permissions
+{
+    public const EDITABLE_ROLES = ['teacher', 'student', 'parent'];
+
+    public static function all(): array
+    {
+        return array_values(array_unique(array_merge(...array_values(config('permissions.roles')))));
+    }
+
+    public static function registry(): array
+    {
+        $fromRoutes = [];
+        foreach (Route::getRoutes() as $route) {
+            foreach ($route->gatherMiddleware() as $m) {
+                if (is_string($m) && str_starts_with($m, 'permission:')) {
+                    array_push($fromRoutes, ...explode(',', substr($m, 11)));
+                }
+            }
+        }
+
+        return array_values(array_unique(array_merge(self::all(), $fromRoutes)));
+    }
+
+    public static function grantable(string $baseType): array
+    {
+        return match ($baseType) {
+            'student', 'parent' => config("permissions.roles.$baseType"),
+            default => array_values(array_diff(self::registry(), config('permissions.self_service'))),
+        };
+    }
+
+    public static function assignable(string $role): array
+    {
+        return array_values(array_diff(self::grantable($role), config('permissions.sensitive')));
+    }
+
+    public static function roleHas(string $role, string $permission): bool
+    {
+        return in_array($permission, config("permissions.roles.$role", []), true);
+    }
+
+    public static function forMember(?SchoolMember $member): array
+    {
+        if ($member === null || $member->status !== 'active') {
+            return [];
+        }
+
+        if ($member->role === 'admin') {
+            return self::grantable('admin');
+        }
+
+        $role = self::roleOf($member);
+        $granted = $role ? $role->permissions : config("permissions.roles.{$member->role}", []);
+
+        return array_values(array_intersect($granted, self::grantable($member->role)));
+    }
+
+    public static function allows(?SchoolMember $member, string $permission): bool
+    {
+        return in_array($permission, self::forMember($member), true);
+    }
+
+    protected static function roleOf(SchoolMember $member): ?SchoolRole
+    {
+        $query = SchoolRole::withoutGlobalScopes()->where('school_id', $member->school_id);
+
+        return $member->school_role_id
+            ? $query->find($member->school_role_id) ?? new SchoolRole(['permissions' => []])
+            : $query->where('key', $member->role)->first();
+    }
+}
+===== app\Console\Commands\SyncPermissions.php ===== 
+<?php
+
+namespace App\Console\Commands;
+
+use App\Services\Roles\RoleService;
+use Illuminate\Console\Command;
+
+class SyncPermissions extends Command
+{
+    protected $signature = 'permissions:sync';
+
+    protected $description = 'Mencatat permission baru ke database tanpa memberikannya ke role';
+
+    public function handle(RoleService $roles): int
+    {
+        $new = $roles->syncPermissions();
+        $this->info($new ? 'Permission baru: '.implode(', ', $new) : 'Tidak ada permission baru.');
+
+        return self::SUCCESS;
+    }
+}
+===== app\Services\Roles\RoleService.php ===== 
+<?php
+
+namespace App\Services\Roles;
+
+use App\Models\SchoolMember;
+use App\Models\SchoolRole;
+use App\Services\AuditLogger;
+use App\Support\Permissions;
+use App\Support\Tenant;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class RoleService
+{
+    private const SYSTEM = ['admin' => 'Administrator', 'teacher' => 'Guru', 'student' => 'Murid', 'parent' => 'Orang tua'];
+
+    /** Mencatat permission baru. Tidak pernah memberikannya ke role mana pun. */
+    public function syncPermissions(): array
+    {
+        $new = array_values(array_diff(Permissions::registry(), DB::table('permissions')->pluck('name')->all()));
+
+        if ($new) {
+            DB::table('permissions')->insertOrIgnore(array_map(
+                fn ($name) => ['name' => $name, 'created_at' => now(), 'updated_at' => now()], $new
+            ));
+        }
+
+        return $new;
+    }
+
+    public function ensureSystemRoles(int $schoolId): void
+    {
+        Tenant::run($schoolId, function () {
+            foreach (self::SYSTEM as $key => $name) {
+                SchoolRole::firstOrCreate(['key' => $key], [
+                    'name' => $name, 'base_type' => $key, 'is_system' => true,
+                    'permissions' => config("permissions.roles.$key"),
+                ]);
+            }
+        });
+    }
+
+    /** Cegah eskalasi: pelaku hanya boleh memberi permission yang ia miliki sendiri. */
+    public function within(?SchoolMember $actor, array $permissions): bool
+    {
+        $extra = array_diff($permissions, Permissions::forMember($actor), config('permissions.self_service'));
+
+        return $actor?->role === 'admin' || $extra === [];
+    }
+
+    public function canAssign(?SchoolMember $actor, SchoolRole $role): bool
+    {
+        // Murid dan orang tua hanya melihat data sendiri, jadi boleh diberikan oleh petugas akun.
+        return $role->key !== 'admin'
+            && (in_array($role->base_type, ['student', 'parent'], true) || $this->within($actor, $role->permissions));
+    }
+
+    public function create(SchoolMember $actor, array $data): SchoolRole
+    {
+        $key = Str::limit(Str::slug($data['name']), 60, '');
+
+        if ($key === '' || in_array($key, [...array_keys(self::SYSTEM), 'staff'], true) || SchoolRole::where('key', $key)->exists()) {
+            throw ValidationException::withMessages(['name' => 'Nama role sudah dipakai atau tidak valid.']);
+        }
+
+        $role = SchoolRole::create([
+            'key' => $key, 'name' => $data['name'], 'base_type' => $data['base_type'],
+            'permissions' => [], 'is_system' => false,
+        ]);
+        AuditLogger::record('role.created', $role, ['base_type' => $role->base_type]);
+
+        return $role;
+    }
+
+    public function update(SchoolMember $actor, SchoolRole $role, array $data): void
+    {
+        $this->assertEditable($actor, $role);
+        $permissions = array_values(array_unique($data['permissions']));
+
+        if (array_diff($permissions, Permissions::grantable($role->base_type)) || ! $this->within($actor, $permissions)) {
+            throw ValidationException::withMessages(['permissions' => 'Ada permission yang tidak boleh diberikan ke role ini.']);
+        }
+
+        $before = $role->permissions;
+        $role->update(['name' => $data['name'], 'permissions' => $permissions]);
+
+        AuditLogger::record('role.updated', $role, [
+            'added' => array_values(array_diff($permissions, $before)),
+            'removed' => array_values(array_diff($before, $permissions)),
+        ]);
+    }
+
+    public function delete(SchoolMember $actor, SchoolRole $role): void
+    {
+        $this->assertEditable($actor, $role);
+
+        if ($role->is_system || $role->members()->exists()) {
+            throw ValidationException::withMessages(['role' => 'Role bawaan atau role yang masih dipakai tidak bisa dihapus.']);
+        }
+
+        AuditLogger::record('role.deleted', $role, ['name' => $role->name]);
+        $role->delete();
+    }
+
+    private function assertEditable(SchoolMember $actor, SchoolRole $role): void
+    {
+        $own = $actor->school_role_id === $role->id && $actor->role !== 'admin';
+        abort_if($role->key === 'admin' || $own || ! $this->within($actor, $role->permissions), 403);
+    }
+}
+===== app\Http\Controllers\School\RoleController.php ===== 
+<?php
+
+namespace App\Http\Controllers\School;
+
+use App\Http\Controllers\Controller;
+use App\Models\SchoolRole;
+use App\Services\Roles\RoleService;
+use App\Support\Permissions;
+use App\Support\Tenant;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class RoleController extends Controller
+{
+    public function __construct(private RoleService $roles)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $new = $this->roles->syncPermissions();
+        $this->roles->ensureSystemRoles(Tenant::id());
+        $actor = $request->attributes->get('membership');
+
+        $catalog = collect(Permissions::registry())->map(function ($name) {
+            [$group, $action] = array_pad(explode('.', $name, 2), 2, 'view');
+
+            return [
+                'name' => $name,
+                'group' => config("permissions.groups.$group", ucfirst($group)),
+                'label' => config("permissions.actions.$action", ucfirst($action)),
+                'sensitive' => in_array($name, config('permissions.sensitive'), true),
+            ];
+        });
+
+        return Inertia::render('School/Roles/Index', [
+            'catalog' => $catalog->values(),
+            'newPermissions' => $new,
+            'roles' => SchoolRole::withCount('members')->orderByDesc('is_system')->orderBy('name')->get()
+                ->map(fn ($r) => [
+                    'id' => $r->id, 'name' => $r->name, 'base_type' => $r->base_type,
+                    'is_system' => $r->is_system, 'locked' => $r->key === 'admin',
+                    'permissions' => $r->key === 'admin' ? Permissions::grantable('admin') : $r->permissions,
+                    'grantable' => Permissions::grantable($r->base_type),
+                    'members_count' => $r->members_count, // anggota lama tanpa school_role_id tidak terhitung
+                ]),
+            'mine' => $actor->role === 'admin' ? null : Permissions::forMember($actor),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'base_type' => ['required', Rule::in(SchoolRole::BASE_TYPES)],
+        ]);
+        $this->roles->create($request->attributes->get('membership'), $data);
+
+        return back()->with('status', 'Role dibuat. Pilih permission lalu simpan.');
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'permissions' => ['present', 'array'],
+            'permissions.*' => ['string'],
+        ]);
+        $this->roles->update($request->attributes->get('membership'), SchoolRole::findOrFail($id), $data);
+
+        return back()->with('status', 'Role disimpan.');
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        $this->roles->delete($request->attributes->get('membership'), SchoolRole::findOrFail($id));
+
+        return back()->with('status', 'Role dihapus.');
+    }
+}
+===== app\Http\Controllers\School\PermissionController.php ===== 
+<?php
+
+namespace App\Http\Controllers\School;
+
+use App\Http\Controllers\Controller;
+use App\Models\School;
+use App\Models\SchoolRole;
+use App\Services\AuditLogger;
+use App\Services\Roles\RoleService;
+use App\Support\Permissions;
+use App\Support\Tenant;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class PermissionController extends Controller
+{
+    public function __construct(private RoleService $roles)
+    {
+    }
+
+    public function index()
+    {
+        $stored = $this->systemRoles();
+
+        $roles = collect(Permissions::EDITABLE_ROLES)->map(function ($key) use ($stored) {
+            $assignable = Permissions::assignable($key);
+
+            return [
+                'key' => $key,
+                'assignable' => $assignable,
+                'defaults' => array_values(array_filter($assignable, fn ($p) => Permissions::roleHas($key, $p))),
+                'enabled' => array_values(array_intersect($assignable, $stored[$key]->permissions)),
+            ];
+        });
+
+        return Inertia::render('School/Permissions/Index', ['roles' => $roles]);
+    }
+
+    public function update(Request $request)
+    {
+        abort_unless($request->attributes->get('membership')->role === 'admin', 403);
+
+        $rules = ['permissions' => ['required', 'array']];
+
+        foreach (Permissions::EDITABLE_ROLES as $key) {
+            $rules["permissions.$key"] = ['present', 'array'];
+            $rules["permissions.$key.*"] = ['string', Rule::in(Permissions::assignable($key))];
+        }
+
+        $data = $request->validate($rules);
+        $changes = [];
+
+        foreach ($this->systemRoles() as $key => $role) {
+            $kept = array_diff($role->permissions, Permissions::assignable($key));
+            $next = array_values(array_unique([...$kept, ...$data['permissions'][$key]]));
+
+            $changes[$key] = [
+                'added' => array_values(array_diff($next, $role->permissions)),
+                'removed' => array_values(array_diff($role->permissions, $next)),
+            ];
+
+            $role->update(['permissions' => $next]);
+        }
+
+        AuditLogger::record('school.permissions_updated', School::findOrFail(Tenant::id()), ['changes' => $changes]);
+
+        return back()->with('status', 'Hak akses disimpan.');
+    }
+
+    private function systemRoles()
+    {
+        $this->roles->ensureSystemRoles(Tenant::id());
+
+        return SchoolRole::whereIn('key', Permissions::EDITABLE_ROLES)->get()->keyBy('key');
+    }
+}===== app\Models\SchoolRole.php ===== 
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToSchool;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SchoolRole extends Model
+{
+    use BelongsToSchool;
+
+    /** Tipe dasar menentukan cakupan data; permission menentukan tindakan. */
+    public const BASE_TYPES = ['staff', 'teacher', 'student', 'parent'];
+
+    protected $fillable = ['key', 'name', 'base_type', 'permissions', 'is_system'];
+
+    protected $casts = ['permissions' => 'array', 'is_system' => 'boolean'];
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(SchoolMember::class);
+    }
+}
+===== app\Models\SchoolMember.php ===== 
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SchoolMember extends Model
+{
+    public const ROLES = ['admin', 'staff', 'teacher', 'student', 'parent'];
+
+    protected $fillable = ['user_id', 'role', 'school_role_id', 'nis', 'status', 'nisn', 'profile'];
+    protected $attributes = ['status' => 'active'];
+    protected $casts = ['profile' => 'array'];
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function schoolRole(): BelongsTo
+    {
+        return $this->belongsTo(SchoolRole::class)->withoutGlobalScopes();
+    }
+}
+===== app\Http\Middleware\EnsurePermission.php ===== 
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Support\Permissions;
+use Closure;
+use Illuminate\Http\Request;
+
+class EnsurePermission
+{
+    public function handle(Request $request, Closure $next, string ...$permissions)
+    {
+        $member = $request->attributes->get('membership');
+
+        foreach ($permissions as $permission) {
+            abort_unless(Permissions::allows($member, $permission), 403);
+        }
+
+        return $next($request);
+    }
+}===== app\Http\Middleware\EnsureSchoolRole.php ===== 
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class EnsureSchoolRole
+{
+    public function handle(Request $request, Closure $next, string ...$roles)
+    {
+        $member = $request->attributes->get('membership');
+
+        abort_unless($member && in_array($member->role, $roles, true), 403);
+
+        return $next($request);
+    }
+}===== app\Http\Middleware\HandleInertiaRequests.php ===== 
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Support\Permissions;
+use Illuminate\Http\Request;
+use Inertia\Middleware;
+use Tighten\Ziggy\Ziggy;
+
+class HandleInertiaRequests extends Middleware
+{
+    protected $rootView = 'app';
+
+    public function share(Request $request): array
+    {
+        return array_merge(parent::share($request), [
+            'auth' => [
+                'user' => $request->user(),
+                'nav' => function () use ($request) {
+                    if (! $user = $request->user()) {
+                        return null;
+                    }
+                    // /dashboard dan /profile tidak melewati middleware school
+                    $member = $request->attributes->get('membership');
+                    if (! $member) {
+                        $all = $user->memberships()->where('status', 'active')->get();
+                        $member = $all->firstWhere('school_id', $request->session()->get('school_id'))
+                            ?? ($all->count() === 1 ? $all->first() : null);
+                    }
+
+                    return [
+                        'isSchoolAdmin' => $member?->role === 'admin',
+                        'role' => $member?->role,
+                        'permissions' => Permissions::forMember($member),
+                    ];
+                },
+            ],
+            'flash' => ['status' => fn () => $request->session()->get('status')],
+            'ziggy' => fn () => array_merge((new Ziggy)->toArray(), ['location' => $request->url()]),
+        ]);
+    }
+}
+===== app\Providers\AuthServiceProvider.php ===== 
+<?php
+
+namespace App\Providers;
+
+// use Illuminate\Support\Facades\Gate;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use App\Support\Permissions;
+use Illuminate\Support\Facades\Gate;
+
+class AuthServiceProvider extends ServiceProvider
+{
+    /**
+     * The model to policy mappings for the application.
+     *
+     * @var array<class-string, class-string>
+     */
+    protected $policies = [
+        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
+    ];
+
+    /**
+     * Register any authentication / authorization services.
+     */
+    public function boot(): void
+    {
+        foreach (Permissions::all() as $permission) {
+            Gate::define($permission, fn ($user) => Permissions::allows(
+                request()->attributes->get('membership'), $permission
+            ));
+        }
+
+        Gate::define('platform.review', fn ($user) => $user->is_super_admin && $user->status === 'active');
+    }
+}
+===== resources\js\Pages\School\Roles\Index.vue ===== 
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import InputError from '@/Components/InputError.vue';
+
+const props = defineProps({ roles: Array, catalog: Array, newPermissions: Array, mine: Array });
+
+const types = { staff: 'Staf (data seluruh sekolah)', teacher: 'Guru (kelas yang diajar)', student: 'Murid (data sendiri)', parent: 'Orang tua (data anak)' };
+const selectedId = ref(props.roles[0]?.id);
+const role = computed(() => props.roles.find((r) => r.id === selectedId.value) ?? props.roles[0]);
+const search = ref('');
+
+const form = useForm({ name: '', permissions: [] });
+const createForm = useForm({ name: '', base_type: 'staff' });
+
+const load = () => {
+    form.defaults({ name: role.value.name, permissions: [...role.value.permissions] });
+    form.reset();
+    form.clearErrors();
+};
+watch(() => role.value?.id, load, { immediate: true });
+
+const dirty = computed(() => form.name !== role.value.name
+    || [...form.permissions].sort().join() !== [...role.value.permissions].sort().join());
+
+const canGrant = (name) => !role.value.locked && role.value.grantable.includes(name)
+    && (!props.mine || props.mine.includes(name));
+
+const groups = computed(() => {
+    const q = search.value.trim().toLowerCase();
+    const out = {};
+    for (const p of props.catalog) {
+        if (!role.value.grantable.includes(p.name)) continue;
+        if (q && !`${p.group} ${p.label} ${p.name}`.toLowerCase().includes(q)) continue;
+        (out[p.group] ??= []).push(p);
+    }
+    return out;
+});
+
+const allOn = (items) => items.every((p) => form.permissions.includes(p.name));
+const toggleGroup = (items) => {
+    const names = items.filter((p) => canGrant(p.name)).map((p) => p.name);
+    form.permissions = allOn(items)
+        ? form.permissions.filter((n) => !names.includes(n))
+        : [...new Set([...form.permissions, ...names])];
+};
+
+const select = (id) => {
+    if (id === selectedId.value || (dirty.value && !window.confirm('Buang perubahan yang belum disimpan?'))) return;
+    selectedId.value = id;
+};
+const save = () => form.put(route('school.roles.update', role.value.id), { preserveScroll: true, onSuccess: load });
+const create = () => createForm.post(route('school.roles.store'), {
+    preserveScroll: true,
+    onSuccess: (page) => {
+        selectedId.value = Math.max(...page.props.roles.map((r) => r.id));
+        createForm.reset();
+    },
+});
+const remove = () => {
+    if (window.confirm(`Hapus role ${role.value.name}?`)) router.delete(route('school.roles.destroy', role.value.id), { preserveScroll: true });
+};
+
+const field = 'w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
+const panel = 'rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800';
+</script>
+
+<template>
+    <Head title="Role & permission" />
+    <AuthenticatedLayout>
+        <template #header>
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">Role & permission</h2>
+        </template>
+
+        <div class="mx-auto max-w-6xl px-4 py-6 text-slate-800 dark:text-slate-200">
+            <p v-if="usePage().props.flash?.status" role="status" class="mb-4 text-sm font-medium text-emerald-700 dark:text-emerald-400">{{ usePage().props.flash.status }}</p>
+            <p v-if="newPermissions.length" role="status" class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                {{ newPermissions.length }} permission baru tercatat: {{ newPermissions.join(', ') }}. Belum ada role tambahan yang menerimanya.
+            </p>
+            <InputError class="mb-4" :message="usePage().props.errors?.role" />
+
+            <div class="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+                <aside class="space-y-4">
+                    <ul :class="panel" class="divide-y divide-slate-100 overflow-hidden dark:divide-slate-700">
+                        <li v-for="r in roles" :key="r.id">
+                            <button type="button" @click="select(r.id)" :aria-current="r.id === role.id"
+                                class="block w-full border-l-4 px-4 py-3 text-left"
+                                :class="r.id === role.id ? 'border-indigo-600 bg-indigo-50 dark:bg-slate-700' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-700/50'">
+                                <span class="block font-semibold">{{ r.name }}</span>
+                                <span class="block text-xs text-slate-500 dark:text-slate-400">{{ r.locked ? 'Akses penuh, terkunci' : types[r.base_type] }}</span>
+                            </button>
+                        </li>
+                    </ul>
+
+                    <form @submit.prevent="create" :class="panel" class="space-y-2 p-4">
+                        <h3 class="text-sm font-semibold">Role baru</h3>
+                        <input v-model="createForm.name" :class="field" placeholder="Kepala Sekolah" aria-label="Nama role baru" />
+                        <InputError :message="createForm.errors.name" />
+                        <select v-model="createForm.base_type" :class="field" aria-label="Cakupan data">
+                            <option v-for="(label, key) in types" :key="key" :value="key">{{ label }}</option>
+                        </select>
+                        <button :disabled="createForm.processing || !createForm.name" class="w-full rounded-lg bg-indigo-600 py-2 text-sm font-semibold text-white disabled:opacity-50">Buat role</button>
+                    </form>
+                </aside>
+
+                <form @submit.prevent="save" :class="panel">
+                    <div class="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4 dark:border-slate-700">
+                        <input v-model="form.name" :class="field" class="!w-64 font-semibold" :disabled="role.locked" aria-label="Nama role" />
+                        <input v-model="search" type="search" :class="field" class="!w-56" placeholder="Cari permission" aria-label="Cari permission" />
+                        <button v-if="!role.is_system" type="button" @click="remove" class="ms-auto text-sm font-semibold text-red-600">Hapus role</button>
+                    </div>
+
+                    <fieldset v-for="(items, group) in groups" :key="group" class="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-[12rem_1fr] dark:border-slate-700">
+                        <legend class="sr-only">{{ group }}</legend>
+                        <div>
+                            <p class="font-semibold">{{ group }}</p>
+                            <button v-if="!role.locked" type="button" @click="toggleGroup(items)" class="text-xs text-indigo-600 underline dark:text-indigo-400">
+                                {{ allOn(items) ? 'Kosongkan' : 'Pilih semua' }}
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <label v-for="p in items" :key="p.name" :title="p.name"
+                                class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+                                :class="[form.permissions.includes(p.name) ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950' : 'border-slate-200 dark:border-slate-600', canGrant(p.name) ? 'cursor-pointer' : 'opacity-60']">
+                                <input type="checkbox" :value="p.name" v-model="form.permissions" :disabled="!canGrant(p.name)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                                {{ p.label }}
+                                <span v-if="p.sensitive" class="text-xs font-semibold text-amber-700 dark:text-amber-400">sensitif</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <p v-if="!Object.keys(groups).length" class="p-6 text-sm text-slate-500">Tidak ada permission yang cocok.</p>
+
+                    <div v-if="!role.locked" class="sticky bottom-0 flex items-center justify-end gap-3 rounded-b-xl bg-white p-4 dark:bg-slate-800">
+                        <InputError class="me-auto" :message="form.errors.permissions || form.errors.name" />
+                        <span v-if="dirty" class="text-sm text-amber-700 dark:text-amber-400">Belum disimpan</span>
+                        <button type="button" @click="load" :disabled="!dirty" class="text-sm font-semibold disabled:opacity-40">Batalkan</button>
+                        <button :disabled="!dirty || form.processing" class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">Simpan role</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>
+===== resources\js\Pages\School\Permissions\Index.vue ===== 
+<script setup>
+import { computed, ref } from 'vue';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import InputError from '@/Components/InputError.vue';
+
+const props = defineProps({ roles: Array });
+
+const roleInfo = {
+    teacher: { name: 'Guru', note: 'Mengajar dan menilai kelasnya' },
+    student: { name: 'Murid', note: 'Belajar dan melihat datanya sendiri' },
+    parent: { name: 'Orang tua', note: 'Memantau anak yang terverifikasi' },
+};
+
+// Kunci = awalan permission. Awalan yang belum terdaftar tetap tampil dengan namanya sendiri.
+const modules = {
+    library: 'Perpustakaan', materials: 'Materi belajar', assignments: 'Tugas',
+    exams: 'Ujian', attendance: 'Absensi', grades: 'Nilai', reports: 'Raport',
+    notifications: 'Notifikasi', announcements: 'Pengumuman', support: 'Bantuan',
+    kb: 'Artikel panduan', academic: 'Struktur akademik', analytics: 'Analitik',
+    accounts: 'Akun', masterdata: 'Data master', permissions: 'Hak akses',
+    appeals: 'Keberatan nilai', data: 'Data pribadi', parent: 'Portal orang tua',
+};
+
+const labels = {
+    'library.view': 'Baca buku', 'library.manage': 'Kelola buku',
+    'materials.view': 'Lihat materi dan tugas', 'materials.manage': 'Buat materi',
+    'assignments.view': 'Unduh jawaban', 'assignments.manage': 'Buat dan nilai', 'assignments.submit': 'Kumpulkan',
+    'exams.view': 'Lihat ujian', 'exams.manage': 'Buat dan nilai', 'exams.take': 'Kerjakan',
+    'attendance.view': 'Lihat absensi', 'attendance.manage': 'Isi absensi',
+    'grades.view': 'Lihat nilai', 'grades.manage': 'Isi nilai', 'grades.correct': 'Koreksi nilai',
+    'reports.view': 'Unduh raport', 'reports.manage': 'Buat raport',
+    'notifications.view': 'Terima notifikasi', 'announcements.manage': 'Kirim pengumuman',
+    'support.view': 'Kirim tiket', 'support.manage': 'Tangani semua tiket', 'kb.manage': 'Tulis artikel',
+    'academic.view': 'Lihat', 'academic.manage': 'Atur', 'analytics.view': 'Lihat analitik',
+    'accounts.view': 'Lihat daftar akun', 'masterdata.manage': 'Kelola data', 'permissions.manage': 'Buka halaman ini',
+    'parent.portal': 'Buka portal',
+};
+const label = (p) => labels[p] ?? p.split('.')[1];
+
+const form = useForm({ permissions: Object.fromEntries(props.roles.map((r) => [r.key, [...r.enabled]])) });
+const active = ref(props.roles[0].key);
+const role = computed(() => props.roles.find((r) => r.key === active.value));
+const selected = computed(() => form.permissions[active.value]);
+
+const cards = computed(() => {
+    const groups = {};
+    for (const p of role.value.assignable) (groups[p.split('.')[0]] ??= []).push(p);
+    return Object.entries(groups).map(([key, items]) => {
+        const on = items.filter((p) => selected.value.includes(p)).length;
+        const title = modules[key] ?? key;
+        return { key, title, items, on, state: on === 0 ? 'Mati' : on === items.length ? 'Akses penuh' : 'Sebagian' };
+    });
+});
+
+const setList = (list) => { form.permissions[active.value] = list; };
+
+// Aksi lain butuh "lihat": menyalakannya ikut menyalakan "lihat", mematikan "lihat" mematikan semuanya.
+const toggle = (p, items) => {
+    const view = items.find((i) => i.endsWith('.view'));
+    const next = new Set(selected.value);
+    if (next.has(p)) {
+        (p === view ? items : [p]).forEach((i) => next.delete(i));
+    } else {
+        next.add(p);
+        if (view) next.add(view);
+    }
+    setList([...next]);
+};
+
+const toggleCard = (card) => {
+    const rest = selected.value.filter((p) => !card.items.includes(p));
+    setList(card.on ? rest : [...rest, ...card.items]);
+};
+
+const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+const changed = computed(() => props.roles.filter((r) => !same(form.permissions[r.key], r.enabled)));
+
+const restore = () => setList([...role.value.defaults]);
+const cancel = () => props.roles.forEach((r) => { form.permissions[r.key] = [...r.enabled]; });
+const save = () => form.put(route('school.permissions.update'), { preserveScroll: true });
+
+const ring = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900';
+</script>
+
+<template>
+    <Head title="Hak Akses" />
+    <AuthenticatedLayout>
+        <template #header>
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">Hak akses</h2>
+        </template>
+
+        <form class="mx-auto max-w-5xl space-y-6 px-4 py-6 text-slate-800 dark:text-slate-200" @submit.prevent="save">
+            <p v-if="usePage().props.flash?.status" role="status" class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{{ usePage().props.flash.status }}</p>
+
+            <div class="grid gap-3 sm:grid-cols-3" role="group" aria-label="Pilih peran">
+                <button v-for="r in roles" :key="r.key" type="button" :aria-pressed="active === r.key" @click="active = r.key"
+                    class="rounded-2xl border-2 p-4 text-left" :class="[ring, active === r.key ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800']">
+                    <span class="block text-lg font-bold">{{ roleInfo[r.key].name }}</span>
+                    <span class="block text-sm opacity-80">{{ roleInfo[r.key].note }}</span>
+                    <span class="mt-2 block text-sm font-semibold">{{ form.permissions[r.key].length }} dari {{ r.assignable.length }} izin aktif</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <p class="text-slate-600 dark:text-slate-400">Ketuk tombol untuk menyalakan atau mematikan. Hanya berlaku di sekolah ini.</p>
+                <button type="button" @click="restore" class="min-h-11 rounded-lg px-3 font-semibold text-indigo-700 underline dark:text-indigo-300" :class="ring">Kembalikan {{ roleInfo[active].name }} ke bawaan</button>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <section v-for="c in cards" :key="active + c.key" :aria-labelledby="'fitur-' + c.key"
+                    class="rounded-2xl border p-4" :class="c.on ? 'border-indigo-300 bg-white dark:border-indigo-700 dark:bg-slate-800' : 'border-dashed border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-900'">
+                    <div class="flex items-start gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h3 :id="'fitur-' + c.key" class="font-bold">{{ c.title }}</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">{{ c.state }}</p>
+                        </div>
+                        <button type="button" @click="toggleCard(c)" :aria-label="(c.on ? 'Matikan ' : 'Nyalakan ') + c.title"
+                            class="min-h-11 rounded-lg px-2 text-xs font-semibold text-indigo-700 underline dark:text-indigo-300" :class="ring">
+                            {{ c.on ? 'Matikan' : 'Nyalakan' }}
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button v-for="p in c.items" :key="p" type="button" :aria-pressed="selected.includes(p)" @click="toggle(p, c.items)"
+                            class="min-h-11 rounded-full border px-4 text-sm font-semibold"
+                            :class="[ring, selected.includes(p) ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-dashed border-slate-400 bg-white text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300']">
+                            {{ label(p) }}
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <InputError :message="Object.values(form.errors)[0]" />
+
+            <div v-if="changed.length" class="sticky bottom-3 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                <p class="me-auto text-sm font-medium" role="status">Belum disimpan: {{ changed.map((r) => roleInfo[r.key].name).join(', ') }}</p>
+                <button type="button" @click="cancel" class="min-h-11 rounded-lg px-3 text-sm font-semibold" :class="ring">Batalkan</button>
+                <button type="submit" :disabled="form.processing" class="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white disabled:opacity-50" :class="ring">
+                    {{ form.processing ? 'Menyimpan...' : 'Simpan hak akses' }}
+                </button>
+            </div>
+        </form>
+    </AuthenticatedLayout>
+</template>===== routes\web.php ===== 
+<?php
+
+use App\Http\Controllers\ActivationController;
+use App\Http\Controllers\Admin\SchoolReviewController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\School\AcademicController;
+use App\Http\Controllers\School\AcademicManagementController;
+use App\Http\Controllers\School\AnalyticsController;
+use App\Http\Controllers\School\AccountController;
+use App\Http\Controllers\School\AccountImportController;
+use App\Http\Controllers\School\AuditController;
+use App\Http\Controllers\School\ExamController;
+use App\Http\Controllers\School\GradeFeatureController;
+use App\Http\Controllers\School\GuardianController;
+use App\Http\Controllers\School\LearningController;
+use App\Http\Controllers\School\LibraryController;
+use App\Http\Controllers\School\MemberProfileController;
+use App\Http\Controllers\School\NotificationController;
+use App\Http\Controllers\School\ParentPortalController;
+use App\Http\Controllers\School\SupportController;
+use App\Http\Controllers\School\PeopleController;
+use App\Http\Controllers\School\RoleController;
+use App\Http\Controllers\School\SettingsController;
+use App\Http\Controllers\SchoolRegistrationController;
+use App\Http\Controllers\SchoolSelectController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+
+Route::get('/health', function () {
+    $dbOk = true;
+    try {
+        DB::select('select 1');
+    } catch (\Throwable) {
+        $dbOk = false;
+    }
+
+    $storageOk = is_writable(storage_path('app'));
+    $ok = $dbOk && $storageOk;
+
+    return response()->json([
+        'status' => $ok ? 'ok' : 'degraded',
+        'checks' => [
+            'database' => $dbOk ? 'ok' : 'fail',
+            'storage' => $storageOk ? 'ok' : 'fail',
+        ],
+    ], $ok ? 200 : 503);
+})->name('health');
+
+Route::get('/', function () {
+    return Inertia::render('Landing', [
+        'canLogin' => Route::has('login'),
+    ]);
+})->name('landing');
+
+// Registrasi sekolah
+Route::get('/daftar-sekolah', [SchoolRegistrationController::class, 'create'])->name('school.register');
+Route::post('/daftar-sekolah', [SchoolRegistrationController::class, 'store'])
+    ->middleware('throttle:5,10')->name('school.register.store');
+Route::get('/daftar-sekolah/terkirim', [SchoolRegistrationController::class, 'done'])->name('school.register.done');
+
+// Aktivasi akun undangan
+Route::middleware('guest')->group(function () {
+    Route::get('/aktivasi/{token}', [ActivationController::class, 'show'])->name('activation.show');
+    Route::post('/aktivasi', [ActivationController::class, 'store'])
+        ->middleware('throttle:10,1')->name('activation.store');
+});
+
+// Dashboard dan pilih sekolah
+Route::get('/dashboard', function () {
+    /** @var \App\Models\User $user */
+    $user = auth()->user();
+
+    if ($user->is_super_admin) {
+        return redirect()->route('admin.schools.index');
+    }
+
+    return Inertia::render('Dashboard', [
+        'isSchoolAdmin' => $user->memberships()->where('role', 'admin')->where('status', 'active')->exists(),
+    ]);
+})->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/pilih-sekolah', [SchoolSelectController::class, 'index'])->name('school.select');
+    Route::post('/pilih-sekolah', [SchoolSelectController::class, 'store'])->name('school.select.store');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Admin sekolah
+Route::middleware(['auth', 'verified', 'school'])->prefix('sekolah')->name('school.')->group(function () {
+    Route::get('/akun', [AccountController::class, 'index'])->middleware('permission:accounts.view')->name('accounts.index');
+    Route::post('/akun', [AccountController::class, 'store'])->middleware(['permission:accounts.manage', 'throttle:60,1'])->name('accounts.store');
+    Route::patch('/akun/{id}/status', [AccountController::class, 'status'])->whereNumber('id')->middleware('permission:accounts.manage')->name('accounts.status');
+    Route::post('/akun/{id}/undang-ulang', [AccountController::class, 'resend'])->whereNumber('id')->middleware(['permission:accounts.manage', 'throttle:20,1'])->name('accounts.resend');
+
+    Route::get('/akun/impor', [AccountImportController::class, 'create'])->middleware('permission:accounts.import')->name('accounts.import');
+    Route::get('/akun/impor/template', [AccountImportController::class, 'template'])->middleware('permission:accounts.import')->name('accounts.import.template');
+    Route::post('/akun/impor', [AccountImportController::class, 'store'])->middleware(['permission:accounts.import', 'throttle:10,1'])->name('accounts.import.store');
+
+    Route::get('/audit', [AuditController::class, 'index'])->middleware('permission:audit.view')->name('audit.index');
+
+    Route::get('/pengaturan', [SettingsController::class, 'edit'])->middleware('permission:school.settings')->name('settings.edit');
+    Route::post('/pengaturan', [SettingsController::class, 'update'])->middleware('permission:school.settings')->name('settings.update');
+    Route::get('/pengaturan/logo', [SettingsController::class, 'logo'])->name('settings.logo');
+
+    Route::get('/akun/{id}/profil', [MemberProfileController::class, 'edit'])->whereNumber('id')->middleware('permission:members.edit')->name('members.edit');
+    Route::put('/akun/{id}/profil', [MemberProfileController::class, 'update'])->whereNumber('id')->middleware('permission:members.edit')->name('members.update');
+
+    Route::get('/wali', [GuardianController::class, 'index'])->middleware('permission:guardians.manage')->name('guardians.index');
+    Route::post('/wali', [GuardianController::class, 'store'])->middleware(['permission:guardians.manage', 'throttle:60,1'])->name('guardians.store');
+    Route::post('/wali/{id}/verifikasi', [GuardianController::class, 'verify'])->whereNumber('id')->middleware('permission:guardians.manage')->name('guardians.verify');
+    Route::post('/wali/{id}/cabut', [GuardianController::class, 'revoke'])->whereNumber('id')->middleware('permission:guardians.manage')->name('guardians.revoke');
+
+    Route::get('/akademik', [AcademicController::class, 'index'])->middleware('permission:academic.view')->name('academic.index');
+    Route::post('/akademik/semester', [AcademicController::class, 'storeTerm'])->middleware('permission:academic.manage')->name('academic.terms.store');
+    Route::post('/akademik/semester/{id}/aktifkan', [AcademicController::class, 'activateTerm'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.terms.activate');
+    Route::post('/akademik/semester/{id}/tutup', [AcademicController::class, 'closeTerm'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.terms.close');
+    Route::post('/akademik/kelas', [AcademicController::class, 'storeClassroom'])->middleware('permission:academic.manage')->name('academic.classrooms.store');
+    Route::post('/akademik/mapel', [AcademicController::class, 'storeSubject'])->middleware('permission:academic.manage')->name('academic.subjects.store');
+    Route::post('/akademik/kelas/{id}/mapel', [AcademicController::class, 'assign'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.assign');
+    Route::post('/akademik/kalender', [AcademicController::class, 'storeEvent'])->middleware('permission:academic.manage')->name('academic.events.store');
+    Route::delete('/akademik/kalender/{id}', [AcademicController::class, 'destroyEvent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.events.destroy');
+    Route::post('/akademik/kelas/{id}/siswa', [AcademicController::class, 'enrollStudent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.enroll');
+    Route::post('/akademik/keanggotaan/{id}/pindah', [AcademicController::class, 'transferStudent'])->whereNumber('id')->middleware('permission:academic.manage')->name('academic.transfer');
+    Route::get('/akademik/kelas', [AcademicController::class, 'classrooms'])->middleware('permission:academic.view')->name('academic.classrooms.index');
+    Route::get('/akademik/penugasan', [AcademicController::class, 'assignments'])->middleware('permission:academic.view')->name('academic.assignments.index');
+    Route::get('/akademik/kalender', [AcademicController::class, 'calendar'])->middleware('permission:academic.view')->name('academic.events.index');
+    Route::get('/akademik/keanggotaan', [AcademicController::class, 'enrollments'])->middleware('permission:academic.view')->name('academic.enrollments.index');
+    Route::get('/akademik/mapel', [AcademicController::class, 'subjects'])->middleware('permission:academic.view')->name('academic.subjects.index');
+
+    // Perpustakaan Digital (Fase 8)
+    Route::get('/perpustakaan', [LibraryController::class, 'index'])->middleware('permission:library.view')->name('library.index');
+    Route::post('/perpustakaan', [LibraryController::class, 'store'])->middleware('permission:library.manage')->name('library.store');
+    Route::get('/perpustakaan/{id}', [LibraryController::class, 'show'])->whereNumber('id')->middleware('permission:library.view')->name('library.show');
+    Route::patch('/perpustakaan/{id}', [LibraryController::class, 'update'])->whereNumber('id')->middleware('permission:library.manage')->name('library.update');
+    Route::get('/perpustakaan/{id}/file', [LibraryController::class, 'file'])->whereNumber('id')->middleware('permission:library.view')->name('library.file');
+    Route::post('/perpustakaan/{id}/bookmark', [LibraryController::class, 'storeBookmark'])->whereNumber('id')->middleware('permission:library.view')->name('library.bookmark.store');
+    Route::delete('/perpustakaan/bookmark/{bookmarkId}', [LibraryController::class, 'destroyBookmark'])->whereNumber('bookmarkId')->middleware('permission:library.view')->name('library.bookmark.destroy');
+    Route::post('/perpustakaan/{id}/progres', [LibraryController::class, 'updateProgress'])->whereNumber('id')->middleware('permission:library.view')->name('library.progress');
+
+    // Materi & Tugas (Fase 9)
+    Route::get('/pembelajaran', [LearningController::class, 'index'])->middleware('permission:materials.view')->name('learning.index');
+    Route::post('/pembelajaran/materi', [LearningController::class, 'storeMaterial'])->middleware('permission:materials.manage')->name('learning.materials.store');
+    Route::get('/pembelajaran/materi/{id}/file', [LearningController::class, 'materialFile'])->whereNumber('id')->middleware('permission:materials.view')->name('learning.materials.file');
+    Route::post('/pembelajaran/tugas', [LearningController::class, 'storeAssignment'])->middleware('permission:assignments.manage')->name('learning.assignments.store');
+    Route::post('/pembelajaran/tugas/{id}/kumpul', [LearningController::class, 'submitAssignment'])->whereNumber('id')->middleware('permission:assignments.submit')->name('learning.assignments.submit');
+    Route::get('/pembelajaran/submission/{id}/file', [LearningController::class, 'submissionFile'])->whereNumber('id')->middleware('permission:assignments.view')->name('learning.submissions.file');
+    Route::post('/pembelajaran/submission/{id}/nilai', [LearningController::class, 'gradeSubmission'])->whereNumber('id')->middleware('permission:assignments.manage')->name('learning.submissions.grade');
+    Route::get('/pembelajaran/tugas', [LearningController::class, 'assignments'])->middleware('permission:materials.view')->name('learning.assignments.index');
+
+    // Ujian Online & Bank Soal (Fase 10)
+    Route::get('/ujian', [ExamController::class, 'index'])->middleware('permission:exams.view')->name('exams.index');
+    Route::post('/ujian/soal', [ExamController::class, 'storeQuestion'])->middleware('permission:exams.manage')->name('exams.questions.store');
+    Route::post('/ujian', [ExamController::class, 'storeExam'])->middleware('permission:exams.manage')->name('exams.store');
+    Route::get('/ujian/{id}/mulai', [ExamController::class, 'start'])->whereNumber('id')->middleware('permission:exams.take')->name('exams.start');
+    Route::post('/ujian/attempt/{attemptId}/autosave', [ExamController::class, 'autosave'])->whereNumber('attemptId')->middleware('permission:exams.take')->name('exams.autosave');
+    Route::post('/ujian/attempt/{attemptId}/submit', [ExamController::class, 'submit'])->whereNumber('attemptId')->middleware('permission:exams.take')->name('exams.submit');
+    Route::post('/ujian/esai/{answerId}/nilai', [ExamController::class, 'gradeEssay'])->whereNumber('answerId')->middleware('permission:exams.manage')->name('exams.essay.grade');
+    Route::get('/ujian/bank-soal', [ExamController::class, 'questionBank'])->middleware('permission:exams.manage')->name('question-bank.index');
+
+    // Kehadiran, Penilaian & Raport (Fase 11)
+    Route::get('/nilai', [AcademicManagementController::class, 'index'])->middleware('permission:grades.view')->name('grades.index');
+    Route::post('/nilai/absensi', [AcademicManagementController::class, 'storeAttendance'])->middleware('permission:attendance.manage')->name('grades.attendance.store');
+    Route::post('/nilai/komponen', [AcademicManagementController::class, 'storeComponent'])->middleware('permission:grades.manage')->name('grades.components.store');
+    Route::post('/nilai/skor', [AcademicManagementController::class, 'storeGrade'])->middleware('permission:grades.manage')->name('grades.store');
+    Route::post('/nilai/publikasikan', [AcademicManagementController::class, 'publishGrades'])->middleware('permission:grades.manage')->name('grades.publish');
+    Route::post('/nilai/{id}/koreksi', [AcademicManagementController::class, 'correctGrade'])->whereNumber('id')->middleware('permission:grades.correct')->name('grades.correct');
+    Route::post('/nilai/raport', [AcademicManagementController::class, 'generateReport'])->middleware('permission:reports.manage')->name('grades.report.generate');
+    Route::get('/nilai/raport/{id}/pdf', [AcademicManagementController::class, 'reportPdf'])->whereNumber('id')->middleware('permission:reports.view')->name('grades.report.pdf');
+    Route::controller(GradeFeatureController::class)->group(function () {
+        Route::get('/absensi', 'attendance')->middleware('permission:grades.manage')->name('attendance.index');
+        Route::post('/absensi/massal', 'attendanceBulk')->middleware('permission:grades.manage')->name('attendance.bulk');
+        Route::get('/nilai', 'grades')->middleware('permission:grades.view')->name('grades.index');
+        Route::post('/nilai/massal', 'gradesBulk')->middleware('permission:grades.manage')->name('grades.bulk');
+        Route::get('/raport', 'reports')->middleware('permission:grades.view')->name('reports.index');
+        Route::post('/raport/massal', 'reportsBulk')->middleware('permission:grades.manage')->name('reports.bulk');
+        Route::middleware('permission:grades.manage')->group(function () {
+            Route::post('/raport/template', 'storeTemplate')->name('templates.store');
+            Route::put('/raport/template/{id}', 'updateTemplate')->whereNumber('id')->name('templates.update');
+            Route::delete('/raport/template/{id}', 'destroyTemplate')->whereNumber('id')->name('templates.destroy');
+            Route::get('/raport/template/{id}/gambar', 'templateImage')->whereNumber('id')->name('templates.image');
+            Route::get('/raport/template/{id}/pdf', 'generate')->whereNumber('id')->name('templates.generate');
+        });
+    });
+
+    Route::post('/nilai/publikasi-kelas', [AcademicManagementController::class, 'publishGrades'])
+        ->middleware('permission:grades.manage')->name('grades.publish-all');
+
+    // Portal Orang Tua / Wali (Fase 12)
+    Route::get('/orang-tua', [ParentPortalController::class, 'index'])->middleware('permission:parent.portal')->name('parent.index');
+    Route::get('/orang-tua/raport/{reportCardId}/pdf', [ParentPortalController::class, 'reportPdf'])->whereNumber('reportCardId')->middleware('permission:parent.portal')->name('parent.report.pdf');
+
+    // Pusat Notifikasi & Pengumuman (Fase 13)
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->middleware('permission:notifications.view')->name('notifications.index');
+    Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markRead'])->whereNumber('id')->middleware('permission:notifications.view')->name('notifications.read');
+    Route::post('/notifikasi/preferensi', [NotificationController::class, 'updatePreference'])->middleware('permission:notifications.view')->name('notifications.preferences');
+    Route::post('/pengumuman', [NotificationController::class, 'storeAnnouncement'])->middleware('permission:announcements.manage')->name('announcements.store');
+
+    // Helpdesk & Knowledge Base (Fase 17)
+    Route::get('/bantuan', [SupportController::class, 'index'])->middleware('permission:support.view')->name('support.index');
+    Route::post('/bantuan/tiket', [SupportController::class, 'storeTicket'])->middleware('permission:support.view')->name('support.tickets.store');
+    Route::post('/bantuan/tiket/{id}/komentar', [SupportController::class, 'comment'])->whereNumber('id')->middleware('permission:support.view')->name('support.tickets.comment');
+    Route::patch('/bantuan/tiket/{id}/status', [SupportController::class, 'updateStatus'])->whereNumber('id')->middleware('permission:support.manage')->name('support.tickets.status');
+    Route::post('/bantuan/kb', [SupportController::class, 'storeArticle'])->middleware('permission:kb.manage')->name('support.kb.store');
+
+    // Analitik & Pelaporan (Fase 19)
+    Route::get('/analitik', [AnalyticsController::class, 'index'])->middleware('permission:analytics.view')->name('analytics.index');
+    Route::get('/analitik/ekspor', [AnalyticsController::class, 'export'])->middleware('permission:analytics.view')->name('analytics.export');
+});
+
+// Super Admin
+Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/schools', [SchoolReviewController::class, 'index'])->name('schools.index');
+    Route::get('/schools/{school}', [SchoolReviewController::class, 'show'])->name('schools.show');
+    Route::post('/schools/{school}/transition', [SchoolReviewController::class, 'transition'])->name('schools.transition');
+    Route::get('/schools/{school}/documents/{index}', [SchoolReviewController::class, 'document'])
+        ->whereNumber('index')->name('schools.document');
+});
+
+Route::middleware(['auth', 'verified', 'school', 'permission:roles.manage'])
+    ->prefix('sekolah/role')->name('school.roles.')->group(function () {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::post('/', [RoleController::class, 'store'])->middleware('throttle:30,1')->name('store');
+        Route::put('/{id}', [RoleController::class, 'update'])->whereNumber('id')->name('update');
+        Route::delete('/{id}', [RoleController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
+
+require __DIR__.'/permissions.php';
+require __DIR__.'/data_master.php';
+require __DIR__.'/belajar.php';
+require __DIR__.'/auth.php';

@@ -24,8 +24,8 @@ class AcademicManagementController extends Controller
     public function index(Request $request)
     {
         $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'grades.manage');
-        $canCorrect = Permissions::allows($member, 'grades.correct');
+        $canManage = Permissions::route($member, 'school.grades.store');
+        $canCorrect = Permissions::route($member, 'school.grades.correct');
 
         $terms = AcademicTerm::orderByDesc('year_name')->orderBy('semester')->get(['id', 'year_name', 'semester', 'status']);
 

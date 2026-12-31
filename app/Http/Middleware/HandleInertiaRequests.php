@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
                         'isSchoolAdmin' => $member?->role === 'admin',
                         'role' => $member?->role,
                         'permissions' => Permissions::forMember($member),
+                        'routes' => Permissions::routesFor($member),
                     ];
                 },
             ],

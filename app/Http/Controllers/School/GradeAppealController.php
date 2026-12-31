@@ -32,7 +32,7 @@ class GradeAppealController extends Controller
 
         return Inertia::render('School/Appeals/Index', [
             'isStudent' => $isStudent,
-            'canCorrect' => Permissions::allows($member, 'grades.correct'),
+            'canCorrect' => Permissions::route($member, 'school.grades.correct'),
             'appeals' => $appeals,
             'grades' => $isStudent
                 ? StudentGrade::with('component.classSubject.subject')
@@ -85,7 +85,7 @@ class GradeAppealController extends Controller
             }
 
             if ($data['status'] === 'accepted') {
-                abort_unless(Permissions::allows($member, 'grades.correct'), 403);
+                abort_unless(Permissions::route($member, 'school.grades.correct'), 403);
                 $service->correctGrade($appeal->student_grade_id, (float) $data['score_after'], $data['decision_note'], $request->user()->id);
             } else {
                 $data['score_after'] = null;

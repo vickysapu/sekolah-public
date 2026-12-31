@@ -12,7 +12,7 @@ const shortcuts = computed(() =>
         { title: 'Wali murid', text: 'Tautkan orang tua dengan murid, lalu verifikasi.', to: 'school.guardians.index', perm: 'guardians.manage' },
         { title: 'Log audit', text: 'Lihat siapa mengubah apa di sekolah Anda.', to: 'school.audit.index', perm: 'audit.view' },
         { title: 'Pengaturan sekolah', text: 'Kontak, logo, dan tahun ajaran aktif.', to: 'school.settings.edit', perm: 'school.settings' },
-    ].filter((s) => nav.value.permissions.includes(s.perm)),
+    ].filter((s) => (nav.value.routes ?? []).includes(s.to)),
 );
 </script>
 

@@ -1,120 +1,87 @@
 <script setup>
-import { Head, useForm, usePage } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import { reactive } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
+import Shell from './Shell.vue';
+import { field, primary, card, termLabel } from './ui';
 
-defineProps({
-    canManage: Boolean,
-    canCorrect: Boolean,
-    isStudent: Boolean,
-    terms: Array,
-    classSubjects: Array,
-    components: Array,
-    grades: Array,
-    reportCards: Array,
-});
+const props = defineProps({ canManage: Boolean, canCorrect: Boolean, terms: Array, classSubjects: Array, components: Array, students: Array, grades: Array, filters: Object });
+const filters = reactive({ ...props.filters });
+const load = () => router.get(route('school.grades.index'), filters, { preserveState: true, replace: true });
 
-const compForm = useForm({ academic_term_id: '', class_subject_id: '', name: '', weight: 30 });
-const gradeForm = useForm({ grade_component_id: '', student_member_id: '', score: '', note: '' });
-const correctForms = reactive({});
-const getCorrectForm = (g) => {
-    if (!correctForms[g.id]) {
-        correctForms[g.id] = useForm({ score: g.score, reason: '' });
-    }
-    return correctForms[g.id];
-};
+const key = (s, c) => `${s}-${c}`;
+const saved = computed(() => Object.fromEntries(props.grades.map(g => [key(g.student_member_id, g.grade_component_id), g])));
+const scores = ref({});
+watch(() => [props.grades, props.students, props.components], () => {
+    scores.value = {};
+    props.grades.forEach(g => (scores.value[key(g.student_member_id, g.grade_component_id)] = Number(g.score)));
+}, { immediate: true });
 
-const saveComp = () => compForm.post(route('school.grades.components.store'), { preserveScroll: true, onSuccess: () => compForm.reset('name') });
-const saveGrade = () => gradeForm.post(route('school.grades.store'), { preserveScroll: true, onSuccess: () => gradeForm.reset('score', 'note') });
-const saveCorrection = (g) => getCorrectForm(g).post(route('school.grades.correct', g.id), { preserveScroll: true });
+const changed = computed(() => props.students.flatMap(s => props.components.map(c => {
+    const k = key(s.id, c.id);
+    const score = scores.value[k];
+    const old = saved.value[k];
+    return score === '' || score === undefined || old?.is_published || Number(old?.score ?? NaN) === score
+        ? null : { student_member_id: s.id, grade_component_id: c.id, score };
+})).filter(Boolean));
+const save = () => router.post(route('school.grades.bulk'), { rows: changed.value }, { preserveScroll: true });
+const publish = () => router.post(route('school.grades.publish-all'), { ...props.filters }, { preserveScroll: true });
 
-const box = 'rounded-lg border border-gray-200 p-4 dark:border-gray-700';
-const field = 'w-full rounded-md border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900';
-const btn = 'rounded-md bg-indigo-600 px-4 py-1.5 text-sm text-white hover:bg-indigo-700 disabled:opacity-50';
+const comp = useForm({ name: '', weight: 30 });
+const addComponent = () => comp.transform(d => ({ ...d, ...props.filters }))
+    .post(route('school.grades.components.store'), { preserveScroll: true, onSuccess: () => comp.reset() });
+
+const fixing = ref(null);
+const fix = useForm({ score: '', reason: '' });
+const openFix = g => { fixing.value = g; fix.score = g.score; fix.reason = ''; };
+const saveFix = () => fix.post(route('school.grades.correct', fixing.value.id), { preserveScroll: true, onSuccess: () => (fixing.value = null) });
 </script>
 
 <template>
-    <Head title="Absensi, Nilai &amp; Raport" />
-    <AuthenticatedLayout>
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Absensi, Nilai &amp; Raport</h2>
-        </template>
+    <Shell title="Nilai" description="Isi nilai satu kali. PDF dari template dibuat di menu Raport.">
+        <div :class="card" class="flex flex-wrap gap-3">
+            <select v-model="filters.academic_term_id" :class="field" aria-label="Semester" @change="load">
+                <option value="" disabled>Pilih semester</option>
+                <option v-for="t in terms" :key="t.id" :value="t.id">{{ termLabel(t) }}</option>
+            </select>
+            <select v-model="filters.class_subject_id" :class="field" aria-label="Kelas dan mapel" @change="load">
+                <option value="" disabled>Pilih kelas dan mapel</option>
+                <option v-for="c in classSubjects" :key="c.id" :value="c.id">{{ c.label }}</option>
+            </select>
+        </div>
 
-        <div class="mx-auto max-w-5xl space-y-6 px-4 py-6 text-gray-800 dark:text-gray-200">
-            <div v-if="usePage().props.flash?.status" class="text-sm text-green-600">{{ usePage().props.flash.status }}</div>
+        <template v-if="props.filters.academic_term_id && props.filters.class_subject_id">
+            <form v-if="canManage" :class="card" class="flex flex-wrap items-center gap-3" @submit.prevent="addComponent">
+                <input v-model="comp.name" :class="field" placeholder="Komponen, misalnya UTS" required />
+                <input v-model.number="comp.weight" :class="field" class="w-24" type="number" min="1" max="100" aria-label="Bobot (%)" required />
+                <button :class="primary" :disabled="comp.processing">Tambah komponen</button>
+            </form>
 
-            <div v-if="canManage" class="grid gap-6 lg:grid-cols-2">
-                <section :class="box">
-                    <h3 class="font-semibold">Komponen &amp; bobot penilaian</h3>
-                    <form @submit.prevent="saveComp" class="mt-3 space-y-2">
-                        <select v-model="compForm.academic_term_id" :class="field">
-                            <option value="" disabled>Pilih Semester</option>
-                            <option v-for="t in terms" :key="t.id" :value="t.id">{{ t.year_name }} · Sem {{ t.semester }}</option>
-                        </select>
-                        <select v-model="compForm.class_subject_id" :class="field">
-                            <option value="" disabled>Pilih Kelas &amp; Mapel</option>
-                            <option v-for="cs in classSubjects" :key="cs.id" :value="cs.id">{{ cs.label }}</option>
-                        </select>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input v-model="compForm.name" placeholder="Nama (UTS/UAS/Tugas)" :class="field" />
-                            <input v-model.number="compForm.weight" type="number" min="1" max="100" :class="field" />
-                        </div>
-                        <InputError :message="compForm.errors.weight" />
-                        <button :disabled="compForm.processing" :class="btn">Tambah komponen</button>
-                    </form>
-                </section>
-
-                <section :class="box">
-                    <h3 class="font-semibold">Input nilai komponen</h3>
-                    <form @submit.prevent="saveGrade" class="mt-3 space-y-2">
-                        <select v-model="gradeForm.grade_component_id" :class="field">
-                            <option value="" disabled>Pilih Komponen</option>
-                            <option v-for="c in components" :key="c.id" :value="c.id">{{ c.subject }} — {{ c.name }} ({{ c.weight }}%)</option>
-                        </select>
-                        <input v-model.number="gradeForm.student_member_id" type="number" placeholder="ID Anggota Siswa" :class="field" />
-                        <input v-model.number="gradeForm.score" type="number" step="0.5" min="0" max="100" placeholder="Nilai (0-100)" :class="field" />
-                        <InputError :message="gradeForm.errors.grade || gradeForm.errors.student_member_id" />
-                        <button :disabled="gradeForm.processing" :class="btn">Simpan nilai</button>
-                    </form>
-                </section>
-            </div>
-
-            <section :class="box">
-                <h3 class="font-semibold">Daftar nilai</h3>
-                <table class="mt-3 min-w-full text-left text-sm">
+            <div :class="card" class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead><tr><th class="py-2">Siswa</th><th v-for="c in components" :key="c.id" class="px-2">{{ c.name }} <span class="font-normal text-gray-500">{{ c.weight }}%</span></th></tr></thead>
                     <tbody>
-                        <tr v-for="g in grades" :key="g.id" class="border-t border-gray-200 dark:border-gray-700">
-                            <td class="py-2">{{ g.student_name }}</td>
-                            <td>{{ g.subject }} · {{ g.component }}</td>
-                            <td class="font-medium">{{ g.score }}</td>
-                            <td>{{ g.is_published ? 'Terpublikasi' : 'Draft' }}</td>
-                            <td v-if="canCorrect">
-                                <form @submit.prevent="saveCorrection(g)" class="flex gap-2">
-                                    <input v-model.number="getCorrectForm(g).score" type="number" step="0.5" class="w-20 rounded border-gray-300 text-xs dark:border-gray-700 dark:bg-gray-900" />
-                                    <input v-model="getCorrectForm(g).reason" placeholder="Alasan koreksi..." class="rounded border-gray-300 text-xs dark:border-gray-700 dark:bg-gray-900" />
-                                    <button class="text-xs text-indigo-600 underline">Koreksi</button>
-                                </form>
+                        <tr v-for="s in students" :key="s.id" class="border-t border-gray-100 dark:border-gray-700">
+                            <td class="py-2 font-semibold">{{ s.name }}</td>
+                            <td v-for="c in components" :key="c.id" class="px-2 py-2">
+                                <input v-model.number="scores[key(s.id, c.id)]" type="number" min="0" max="100" step="0.5" class="w-24" :class="field" :aria-label="`${c.name} ${s.name}`" :disabled="!canManage || saved[key(s.id, c.id)]?.is_published" />
+                                <button v-if="canCorrect && saved[key(s.id, c.id)]?.is_published" type="button" class="ml-1 text-xs text-blue-600" @click="openFix(saved[key(s.id, c.id)])">Koreksi</button>
                             </td>
                         </tr>
-                        <tr v-if="!grades.length"><td class="py-3 text-gray-500">Belum ada nilai.</td></tr>
                     </tbody>
                 </table>
-            </section>
-
-            <section :class="box">
-                <h3 class="font-semibold">Raport digital</h3>
-                <div class="mt-3 divide-y divide-gray-200 text-sm dark:divide-gray-700">
-                    <div v-for="r in reportCards" :key="r.id" class="flex items-center justify-between py-2">
-                        <div>
-                            <p class="font-medium">{{ r.student_name }} — {{ r.classroom }} ({{ r.term }})</p>
-                            <p class="text-xs text-gray-500">Rata-rata: {{ r.final_average }} · Status: {{ r.status }}</p>
-                        </div>
-                        <a :href="r.pdf_url" class="text-xs text-indigo-600 underline">Unduh PDF</a>
-                    </div>
-                    <p v-if="!reportCards.length" class="py-3 text-gray-500">Belum ada raport.</p>
+                <div v-if="canManage" class="flex justify-end gap-3 pt-3">
+                    <button type="button" class="text-sm font-semibold text-blue-600 disabled:opacity-40" :disabled="changed.length > 0 || !grades.length" @click="publish">Publikasikan</button>
+                    <button type="button" :class="primary" :disabled="!changed.length" @click="save">Simpan {{ changed.length }} nilai</button>
                 </div>
-            </section>
-        </div>
-    </AuthenticatedLayout>
+            </div>
+
+            <form v-if="fixing" :class="card" class="flex flex-wrap gap-3" @submit.prevent="saveFix">
+                <input v-model.number="fix.score" type="number" min="0" max="100" step="0.5" :class="field" required aria-label="Nilai baru" />
+                <input v-model="fix.reason" :class="field" class="flex-1" placeholder="Alasan koreksi" minlength="5" required />
+                <button :class="primary">Simpan koreksi</button>
+                <button type="button" @click="fixing = null">Batal</button>
+            </form>
+
+        </template>
+    </Shell>
 </template>

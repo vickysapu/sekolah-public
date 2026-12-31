@@ -1,0 +1,62 @@
+CS
+1. Fitur Baru
+	- Fitur Dokumentasi Kelas
+		- Upload sesuai dengan kelas berjalan dalam minggu ini
+		- Outputnya -> user dapat melihat dan mendownload hasil dokumentasi tersebut
+	- Fitur Guarantee latter
+		- template sudah disediakan
+		- fill = nama hotel, tanggal dibuat, guest name (multiple atau bisa lebih dari 1), tipe ruangan, tanggal check in, tanggal check out, keterangan
+		- no surat = no seri/CS/INIXBDG/bulan/tahun -> output = 0001/CS/INIXBDG/IV/2026
+		- di rekap hasil export bisa menambahkan deskripsi dengan bentuk text
+
+GMEELAN
+
+
+sbelum lanjutke fase paling terakhir, saya ingin agar anda mengaudit semua, dan pebaiki langsung tanpa meminta konfirmasi atau persetujuan saya, langsung saja, kecuali env, lalu untuuk dipermission saya ingin agar di perbaiki tampilannya masa permissionnya tampilan fiturnya speerti itu, lalu saya ingin agar bisa syncron agar mencari permission yang belum ada di data base dan akan langsung otomatis syncron nanti yang menetukan sesuai rolenya adalah admin, lalu untuk data roles dan usernya masih hard misalnya saya ingin menambah akun untuk kepala sekolah masa harus buat sendir, tolong perbaiki, lalu masing masing fitur admin bisa custom sesuai kebutuhan role yang sudah dibuat, dan buat nya seperti drag and drop jadi admin bebas bisa hide atau tambahkan bagian apapun sesuai keinginan, lalu banya fitur yang malah di gabung menjadi 1 fitur padahal tidak boleh sama sekali, lalu, buat agar admin bisa membuat akun masal, sesuai sumber data, lalu semua fitur bisa export maupun import custom sesuai keinginan dan untuk filenya bisa bebas pilih, word, excel, pdf atau apapun itu, lalu ada fitur arsip berkas yang bisa menyimpan semua documents, dan itu buat seperti perloker atau perfolder agar menarik, lalu juga buat agar untuk semua data memiliki detail, dan batasan masing masing role harus ada tapi sepertinya hal ini tidak perlu di buat lagi selagi datanya sudah ada, lalu ada ingin menambah fitur lagi,penjelasannya dibawah ini
+Bertindak sebagai Senior Laravel Architect, Search Engineer, dan Software Developer.
+
+Alur pengembangan Intelligent Knowledge Search Engine
+1. Input pengetahuan
+Pengguna bisa mengunggah PDF, DOCX, TXT, atau menulis pengetahuan langsung melalui aplikasi.
+
+2. Konversi dan penyimpanan
+Semua pengetahuan diarsipkan dalam format PDF. File asli tetap disimpan agar tidak kehilangan sumber aslinya.
+
+3. Ekstraksi konten
+Sistem mengambil teks dari PDF. Untuk PDF hasil scan atau gambar, gunakan OCR.
+
+4. Pemrosesan pengetahuan
+Teks dibersihkan, dideteksi bahasanya, lalu dipecah menjadi beberapa bagian (chunk) agar mudah dicari.
+
+5. Pengindeksan
+Gunakan OpenSearch untuk menyimpan indeks pencarian, termasuk dukungan pencarian multibahasa, typo, sinonim, dan relevansi kata.
+
+6. Pencarian cerdas
+Sistem menggabungkan pencarian kata kunci, BM25, pencarian frasa, fuzzy matching, dan pengembangan ranking berdasarkan perilaku pencarian pengguna.
+
+7. Evaluasi dan pembelajaran
+Sistem memanfaatkan klik, feedback, pencarian ulang, serta hasil pencarian yang berhasil untuk memperbaiki ranking secara bertahap.
+Aturan pengembangan
+- PDF menjadi format arsip standar, bukan satu-satunya sumber indeks pencarian.
+- Gunakan Queue untuk pemrosesan dokumen agar upload tidak terasa lambat.
+- Jangan mengindeks dokumen sebelum ekstraksi dan validasi selesai.
+- Terapkan hak akses dokumen saat pencarian, bukan hanya saat membuka dokumen.
+- Pertahankan sumber dan halaman dokumen agar hasil pencarian bisa menunjukkan bukti.
+- Utamakan algoritma yang terukur. Jangan menyebut sistem benar-benar memahami makna hanya karena menggunakan BM25.
+- Uji performa dan akurasi secara bertahap sebelum meningkatkan skala.
+
+Kembangkan Intelligent Knowledge Search Engine sesuai alur dan aturan yang telah ditentukan.
+
+**Aturan eksekusi:**
+1. Analisis kode dan struktur proyek terlebih dahulu sebelum melakukan perubahan.
+2. Jika menemukan kekurangan, bug, atau kebutuhan implementasi, langsung perbaiki dan lanjutkan tanpa meminta konfirmasi.
+3. Jangan berhenti untuk meminta persetujuan pada keputusan teknis yang aman dan dapat dibatalkan.
+4. Bebas membuat, mengubah, menambah, atau menghapus file kode, class, controller, service, model, migration, route, view, konfigurasi non-environment, dan test jika diperlukan.
+5. Jalankan perintah terminal yang diperlukan, termasuk `php artisan test`, migration status, cache clearing, dan pemeriksaan kualitas kode.
+6. Jika test gagal, analisis penyebabnya, perbaiki, lalu jalankan kembali test.
+7. Jangan mengubah file `.env`, `.env.example`, kredensial, konfigurasi environment, atau melakukan tindakan yang membutuhkan perubahan environment tanpa meminta persetujuan terlebih dahulu.
+8. Jangan menghapus data penting, melakukan operasi destruktif pada database, atau menjalankan perubahan yang berisiko kehilangan data.
+9. Pertahankan kompatibilitas Laravel 10 dan struktur bisnis proyek yang sudah ada.
+10. Setelah selesai, berikan ringkasan perubahan, hasil test, masalah yang masih tersisa, dan langkah berikutnya.
+
+**Prinsip utama:** Jangan hanya memberikan rekomendasi atau contoh kode. Implementasikan langsung pada proyek, verifikasi hasilnya, dan teruskan pekerjaan sampai tahap yang diminta benar-benar selesai.

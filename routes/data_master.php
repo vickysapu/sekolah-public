@@ -2,7 +2,7 @@
 use App\Http\Controllers\School\MasterDataController as C;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'school', 'permission:masterdata.manage'])->prefix('sekolah/data-master')->name('school.master.')->group(function () {
+Route::middleware(['auth', 'verified', 'school', 'permission'])->prefix('sekolah/data-master')->name('school.master.')->group(function () {
     Route::get('/', [C::class, 'index'])->name('index');
     Route::post('/', [C::class, 'store'])->name('store');
     Route::post('/import', [C::class, 'import'])->name('import');

@@ -18,20 +18,9 @@ class LearningController extends Controller
 {
     public function index(Request $request, LearningService $service)
     {
-        $member = $request->attributes->get('membership');
-        $canManage = Permissions::allows($member, 'materials.manage');
+        [$member, $canManage, $classSubjects] = $this->learningContext($request, $service);
 
-        $classSubjectsQuery = ClassSubject::with(['classroom:id,name,year_name', 'subject:id,name']);
-        if ($member->role === 'teacher') {
-            $classSubjectsQuery->where('teacher_member_id', $member->id);
-        } elseif ($member->role === 'student') {
-            $classIds = $service->studentClassroomIds($member);
-            $classSubjectsQuery->whereIn('classroom_id', $classIds ?: [-1]);
-        }
-        $classSubjects = $classSubjectsQuery->get();
-        $csIds = $classSubjects->pluck('id')->all();
-
-        $materials = LearningMaterial::whereIn('class_subject_id', $csIds ?: [-1])
+        $materials = LearningMaterial::whereIn('class_subject_id', $classSubjects->pluck('id')->all() ?: [-1])
             ->with('classSubject.classroom:id,name', 'classSubject.subject:id,name')
             ->orderByDesc('id')->limit(100)->get()
             ->filter(fn ($m) => $canManage || $m->isVisibleToStudent())
@@ -42,14 +31,24 @@ class LearningController extends Controller
                 'topic' => $m->topic,
                 'content' => $m->content,
                 'status' => $m->status,
-                'publish_at' => $m->publish_at?->toIso8601String(),
                 'classroom' => $m->classSubject->classroom->name,
                 'subject' => $m->classSubject->subject->name,
-                'has_attachment' => (bool) $m->attachment_path,
                 'attachment_url' => $m->attachment_path ? route('school.learning.materials.file', $m->id) : null,
             ]);
 
-        $assignments = Assignment::whereIn('class_subject_id', $csIds ?: [-1])
+        return Inertia::render('School/Learning/Materials', [
+            'canManage' => $canManage,
+            'classSubjects' => $this->classSubjectOptions($classSubjects),
+            'materials' => $materials,
+        ]);
+    }
+
+    /** Fitur tugas */
+    public function assignments(Request $request, LearningService $service)
+    {
+        [$member, $canManage, $classSubjects] = $this->learningContext($request, $service);
+
+        $assignments = Assignment::whereIn('class_subject_id', $classSubjects->pluck('id')->all() ?: [-1])
             ->when(! $canManage, fn ($q) => $q->whereIn('status', ['published', 'closed']))
             ->with([
                 'classSubject.classroom:id,name',
@@ -66,9 +65,6 @@ class LearningController extends Controller
                 'rubric' => $a->rubric,
                 'max_score' => $a->max_score,
                 'due_at' => $a->due_at->toDateTimeString(),
-                'allow_late' => $a->allow_late,
-                'allow_resubmit' => $a->allow_resubmit,
-                'status' => $a->status,
                 'classroom' => $a->classSubject->classroom->name,
                 'subject' => $a->classSubject->subject->name,
                 'submissions' => $a->submissions->map(fn ($s) => [
@@ -84,18 +80,36 @@ class LearningController extends Controller
                 ])->values(),
             ]);
 
-        return Inertia::render('School/Learning/Index', [
+        return Inertia::render('School/Learning/Assignments', [
             'canManage' => $canManage,
             'isStudent' => $member->role === 'student',
-            'classSubjects' => $classSubjects->map(fn ($cs) => [
-                'id' => $cs->id,
-                'label' => "{$cs->classroom->year_name} · {$cs->classroom->name} — {$cs->subject->name}",
-            ])->values(),
-            'materials' => $materials,
+            'classSubjects' => $this->classSubjectOptions($classSubjects),
             'assignments' => $assignments,
         ]);
     }
 
+    private function learningContext(Request $request, LearningService $service): array
+    {
+        $member = $request->attributes->get('membership');
+        $query = ClassSubject::with(['classroom:id,name,year_name', 'subject:id,name']);
+
+        if ($member->role === 'teacher') {
+            $query->where('teacher_member_id', $member->id);
+        } elseif ($member->role === 'student') {
+            $query->whereIn('classroom_id', $service->studentClassroomIds($member) ?: [-1]);
+        }
+
+        return [$member, Permissions::route($member, 'school.learning.materials.store'), $query->get()];
+    }
+
+    private function classSubjectOptions($classSubjects)
+    {
+        return $classSubjects->map(fn ($cs) => [
+            'id' => $cs->id,
+            'label' => "{$cs->classroom->year_name} · {$cs->classroom->name} — {$cs->subject->name}",
+        ])->values();
+    }
+    
     public function storeMaterial(Request $request, LearningService $service)
     {
         $member = $request->attributes->get('membership');
