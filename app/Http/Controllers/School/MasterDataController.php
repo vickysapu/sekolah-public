@@ -1,158 +1,348 @@
 <?php
+
 namespace App\Http\Controllers\School;
 
 use App\Http\Controllers\Controller;
-use App\Models\{ClassName, Classroom, School, SchoolMember, SchoolPerson, User};
+use App\Http\Requests\School\StorePersonRequest;
+use App\Http\Requests\School\UpdatePersonStatusRequest;
+use App\Models\{ClassName, Classroom, Position, SchoolMember, SchoolPerson, StudentGuardian};
 use App\Services\Academic\AcademicService;
 use App\Services\AuditLogger;
 use App\Services\Guardians\GuardianService;
+use App\Services\MasterData\PersonService;
+use App\Services\MasterData\SpreadsheetService;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB, Hash, Password, Validator};
-use Illuminate\Support\Str;
-use Illuminate\Validation\{Rule, ValidationException};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
+/**
+ * Fase 1 — Data master siswa / guru / karyawan / orang tua.
+ * Otorisasi per tindakan lewat middleware `permission` (peta route->permission dari database);
+ * kepemilikan data dijaga global scope BelongsToSchool + Tenant::id().
+ */
 class MasterDataController extends Controller
 {
     private const TYPES = ['student', 'parent', 'teacher', 'employee'];
-    private const BASE = ['nomor_induk', 'nama', 'email'];
+
+    public function __construct(
+        private readonly PersonService $people,
+        private readonly SpreadsheetService $sheets,
+    ) {
+    }
 
     private function type(Request $r): string
     {
         $type = $r->input('type', 'student');
         abort_unless(in_array($type, self::TYPES, true), 422);
+
         return $type;
+    }
+
+    /** Person dalam tenant ini saja - fail-404 bila ID sekolah lain dikirim (route binding memakai global scope). */
+    private function person(Request $r): SchoolPerson
+    {
+        $person = $r->route('person');
+        abort_unless($person instanceof SchoolPerson && $person->type === $this->type($r), 404);
+
+        return $person;
     }
 
     public function index(Request $r)
     {
         $type = $this->type($r);
-        $people = SchoolPerson::where('type', $type)->orderBy('name')->paginate(50)->withQueryString();
-        $extra = SchoolPerson::where('type', $type)->limit(500)->get()->flatMap(fn ($p) => array_keys($p->data ?? []))->unique()->values();
+        $filters = $r->only(['search', 'status', 'kelas', 'sort']);
+        $people = $this->people->query($type, $filters)->paginate(25)->withQueryString();
+
+        $extra = SchoolPerson::where('type', $type)->limit(500)->get()
+            ->flatMap(fn ($p) => array_keys($p->data ?? []))->unique()->values();
 
         return Inertia::render('School/MasterData/Index', [
             'type' => $type,
             'people' => $people,
-            'columns' => collect(self::BASE)->merge($extra),
+            'columns' => collect(PersonService::BASE)->merge($extra),
+            'statuses' => PersonService::allowedStatuses($type),
+            'filters' => $filters + ['search' => '', 'status' => '', 'kelas' => '', 'sort' => 'name'],
             'classNames' => ClassName::orderBy('grade')->orderBy('name')->get(['id', 'name', 'grade']),
             'classrooms' => Classroom::orderByDesc('year_name')->orderBy('name')->get(['id', 'year_name', 'name', 'grade']),
+            'positions' => in_array($type, ['teacher', 'employee'], true)
+                ? Position::where('is_active', true)->orderBy('name')->get(['id', 'name', 'category'])
+                : [],
         ]);
     }
 
-    private function save(string $type, array $row): void
+    public function show(Request $r)
     {
-        $data = array_filter(array_diff_key($row, array_flip(self::BASE)), fn ($v) => $v !== '' && $v !== null);
-        $p = SchoolPerson::firstOrNew(['type' => $type, 'identifier' => $row['nomor_induk']]);
-        $p->fill(['name' => $row['nama'], 'email' => Str::lower($row['email'] ?? '') ?: null, 'data' => array_merge($p->data ?? [], $data)])->save();
-    }
+        $person = $this->person($r);
+        $person->load(['positions.position', 'statusHistories.changedBy']);
 
-    private function check(array $row, string $label): void
-    {
-        $v = Validator::make($row, [
-            'nomor_induk' => ['required', 'max:30', 'regex:/^[A-Za-z0-9.\-]+$/'],
-            'nama' => ['required', 'max:100'],
-            'email' => ['nullable', 'email:rfc', 'max:150', 'not_regex:/[\r\n]/'],
-        ]);
-        if ($v->fails()) {
-            throw ValidationException::withMessages(['file' => $label.$v->errors()->first()]);
+        $children = [];
+        if ($person->type === 'parent' && $person->member_id) {
+            $links = StudentGuardian::where('parent_member_id', $person->member_id)
+                ->whereIn('status', ['pending', 'verified'])->with('studentMember.user:id,name')->get();
+            $children = $links->map(function ($g) {
+                $student = SchoolPerson::where('type', 'student')->where('member_id', $g->student_member_id)->first();
+
+                return [
+                    'guardian_id' => $g->id,
+                    'member_id' => $g->student_member_id,
+                    'relation' => $g->relation,
+                    'status' => $g->status,
+                    'nis' => $student?->identifier ?? $g->studentMember?->nis,
+                    'nama' => $student?->name ?? $g->studentMember?->user?->name,
+                ];
+            })->all();
         }
+
+        $guardians = [];
+        if ($person->type === 'student' && $person->member_id) {
+            $guardians = StudentGuardian::where('student_member_id', $person->member_id)
+                ->whereIn('status', ['pending', 'verified'])->with('parentMember.user:id,name')->get()
+                ->map(fn ($g) => [
+                    'guardian_id' => $g->id,
+                    'member_id' => $g->parent_member_id,
+                    'relation' => $g->relation,
+                    'status' => $g->status,
+                    'nama' => SchoolPerson::where('type', 'parent')->where('member_id', $g->parent_member_id)->value('name')
+                        ?? $g->parentMember?->user?->name,
+                ])->all();
+        }
+
+        return Inertia::render('School/MasterData/Show', [
+            'type' => $person->type,
+            'person' => $person,
+            'children' => $children,
+            'guardians' => $guardians,
+            'account' => $person->member_id
+                ? SchoolMember::with('user:id,name,username,email,status')->find($person->member_id)
+                : null,
+        ]);
     }
 
-    public function store(Request $r)
+    public function store(StorePersonRequest $r)
     {
         $type = $this->type($r);
-        $row = $r->only([...self::BASE, 'telepon', 'kelas', 'nis_anak']);
-        $this->check($row, '');
-        $this->save($type, $row);
-        return back()->with('status', 'Data disimpan.');
+        $person = $this->people->save(new SchoolPerson(['type' => $type]), $r->payload());
+
+        return redirect()
+            ->route('school.master.show', ['type' => $type, 'person' => $person->id])
+            ->with('status', 'Data disimpan.');
     }
 
+    public function update(StorePersonRequest $r)
+    {
+        $person = $this->person($r);
+        $this->people->save($person, $r->payload());
+
+        return back()->with('status', 'Data diperbarui.');
+    }
+
+    public function destroy(Request $r)
+    {
+        $person = $this->person($r);
+        $this->people->delete($person);
+
+        return redirect()->route('school.master.index', ['type' => $person->type])->with('status', 'Data dihapus.');
+    }
+
+    /** Aktifkan / nonaktifkan / ubah status dengan riwayat. */
+    public function status(Request $r, UpdatePersonStatusRequest $v)
+    {
+        $person = $this->person($r);
+        $this->people->setStatus($person, $v->validated()['status'], $v->validated()['alasan'] ?? null);
+
+        return back()->with('status', 'Status diperbarui.');
+    }
+
+    /** Hubungkan orang tua <-> siswa (memakai GuardianService existing; relasi tetap pending s.d. diverifikasi). */
+    public function linkChild(Request $r, GuardianService $guardians)
+    {
+        $person = $this->person($r); // orang tua
+        [$child, $relation] = $this->resolveChild($r);
+        $guardians->link($child->id, $this->ensureParentMember($person)->id, $relation);
+
+        return back()->with('status', 'Relasi dibuat (menunggu verifikasi).');
+    }
+
+    public function unlinkChild(Request $r, GuardianService $guardians)
+    {
+        $person = $this->person($r);
+        $link = StudentGuardian::where('id', $r->input('guardian_id'))
+            ->where('parent_member_id', $person->member_id)
+            ->firstOrFail();
+        $guardians->revoke($link);
+
+        return back()->with('status', 'Relasi dicabut.');
+    }
+
+    private function resolveChild(Request $r): array
+    {
+        $d = $r->validate([
+            'siswa' => ['required', 'max:30'],
+            'relation' => ['required', Rule::in(StudentGuardian::RELATIONS)],
+        ]);
+
+        $child = SchoolMember::where('role', 'student')
+            ->where('school_id', Tenant::id())
+            ->where(function ($q) use ($d['siswa']) {
+                $q->where('nis', $d['siswa'])->orWhereHas('user', fn ($u) => $u->where('name', $d['siswa']));
+            })
+            ->first();
+
+        if (! $child) {
+            $sp = SchoolPerson::where('type', 'student')
+                ->where('identifier', $d['siswa'])
+                ->first();
+            if ($sp) {
+                $child = $this->ensureStudentMember($sp);
+            }
+        }
+
+        if (! $child || $child->status !== 'active') {
+            throw ValidationException::withMessages(['siswa' => 'Siswa tidak ditemukan atau tidak aktif di sekolah ini.']);
+        }
+
+        return [$child, $d['relation']];
+    }
+
+    private function ensureStudentMember(SchoolPerson $person): ?SchoolMember
+    {
+        if ($person->member_id && ($m = SchoolMember::find($person->member_id))) {
+            return $m;
+        }
+        [, $member] = $this->people->generateAccount($person);
+        $person->refresh();
+
+        return $member;
+    }
+
+    private function ensureParentMember(SchoolPerson $person): SchoolMember
+    {
+        if ($person->member_id && ($m = SchoolMember::find($person->member_id))) {
+            return $m;
+        }
+        [, $member] = $this->people->generateAccount($person);
+
+        return $member;
+    }
+
+    /** Import CSV/XLSX. Upsert per nomor induk dalam tenant; laporan created/updated. */
     public function import(Request $r)
     {
         $type = $this->type($r);
-        $r->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:1024']]);
-        $h = fopen($r->file('file')->getRealPath(), 'r');
-        $first = preg_replace('/^\xEF\xBB\xBF/', '', (string) fgets($h));
-        $sep = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
-        $head = array_map(fn ($c) => Str::snake(Str::lower(trim($c))), str_getcsv($first, $sep));
+        $r->validate(['file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:2048']]);
+
+        try {
+            [$head, $rows] = $this->sheets->read($r->file('file'));
+        } catch (\RuntimeException $e) {
+            throw ValidationException::withMessages(['file' => $e->getMessage()]);
+        }
+
         if (array_diff(['nomor_induk', 'nama'], $head)) {
             throw ValidationException::withMessages(['file' => 'Kolom nomor_induk dan nama wajib ada.']);
         }
-        $rows = [];
-        while (($line = fgetcsv($h, 0, $sep)) !== false) {
-            if (! array_filter($line)) continue;
-            $row = array_combine($head, array_map('trim', array_slice(array_pad($line, count($head), ''), 0, count($head))));
-            $this->check($row, 'Baris '.(count($rows) + 2).': ');
-            $rows[] = $row;
-            if (count($rows) > 500) throw ValidationException::withMessages(['file' => 'Maksimal 500 baris.']);
+        if (! $rows) {
+            throw ValidationException::withMessages(['file' => 'File tidak berisi baris data.']);
         }
-        fclose($h);
-        DB::transaction(fn () => array_map(fn ($row) => $this->save($type, $row), $rows));
-        AuditLogger::record('masterdata.imported', null, ['type' => $type, 'rows' => count($rows)]);
-        return back()->with('status', count($rows).' baris diimpor.');
-    }
 
-    private function csv(string $name, array $rows)
-    {
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            foreach ($rows as $row) {
-                // cegah formula injection di Excel
-                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'".$v : $v, $row));
+        // validasi semua baris dulu (deteksi duplikat dalam file & error per baris)
+        $seen = [];
+        $errors = [];
+        foreach ($rows as $i => $row) {
+            $line = $i + 2;
+            $v = validator($row, $this->people->rules(null, $type));
+            if ($v->fails()) {
+                $errors[] = "Baris {$line}: ".$v->errors()->first();
+                continue;
             }
-        }, $name, ['Content-Type' => 'text/csv']);
+            $key = strtolower(trim((string) $row['nomor_induk']));
+            if (isset($seen[$key])) {
+                $errors[] = "Baris {$line}: nomor_induk duplikat dalam file (baris {$seen[$key]}).";
+                continue;
+            }
+            $seen[$key] = $line;
+        }
+        if ($errors) {
+            throw ValidationException::withMessages(['file' => implode(' ', array_slice($errors, 0, 5)).(count($errors) > 5 ? ' ('.count($errors).' kesalahan)' : '')]);
+        }
+
+        $created = $updated = 0;
+        DB::transaction(function () use ($rows, $type, &$created, &$updated) {
+            foreach ($rows as $row) {
+                $this->people->importRow($type, $row) === 'created' ? $created++ : $updated++;
+            }
+        });
+
+        AuditLogger::record('masterdata.imported', null, ['type' => $type, 'created' => $created, 'updated' => $updated]);
+
+        return back()->with('status', "Import selesai: {$created} baru, {$updated} diperbarui.");
     }
 
+    /** Template import sesuai kolom modul. */
+    public function template(Request $r)
+    {
+        $type = $this->type($r);
+
+        return $this->sheets->download("template-{$type}", [[
+            'nomor_induk' => $type === 'student' ? '1001' : 'GD-001',
+            'nama' => 'Contoh Nama',
+            'email' => 'contoh@email.test',
+            'telepon' => '08123456789',
+            'status' => 'aktif',
+            'kelas' => $type === 'student' ? '7A' : null,
+            'nis_anak' => $type === 'parent' ? '1001' : null,
+        ]], $r->boolean('xlsx'));
+    }
+
+    /** Export mengikuti filter pencarian yang sama dengan index. */
     public function export(Request $r)
     {
         $type = $this->type($r);
-        $cols = array_values(array_filter((array) $r->query('columns', self::BASE), 'is_string')) ?: self::BASE;
-        $rows = SchoolPerson::where('type', $type)->orderBy('name')->get()->map(function ($p) use ($cols) {
-            $all = ['nomor_induk' => $p->identifier, 'nama' => $p->name, 'email' => $p->email] + ($p->data ?? []);
-            return array_map(fn ($c) => $all[$c] ?? '', $cols);
+        $filters = $r->only(['search', 'status', 'kelas', 'sort']);
+        $cols = array_values(array_filter((array) $r->query('columns', PersonService::BASE), 'is_string')) ?: PersonService::BASE;
+
+        $rows = $this->people->query($type, $filters)->get()->map(function ($p) use ($cols) {
+            $all = ['nomor_induk' => $p->identifier, 'nama' => $p->name, 'email' => $p->email, 'status' => $p->status] + ($p->data ?? []);
+
+            return array_combine($cols, array_map(fn ($c) => $all[$c] ?? '', $cols));
         })->all();
-        AuditLogger::record('masterdata.exported', null, ['type' => $type, 'columns' => $cols]);
-        return $this->csv("data-{$type}.csv", [$cols, ...$rows]);
+
+        AuditLogger::record('masterdata.exported', null, ['type' => $type, 'rows' => count($rows)]);
+
+        return $this->sheets->download("data-{$type}", $rows ?: [array_fill_keys($cols, '')], $r->boolean('xlsx'));
     }
 
-    /** Buat akun untuk baris yang belum punya akun; hasilnya CSV username + tautan aktivasi (7 hari). */
-    public function generate(Request $r, GuardianService $guardians)
+    /** Buat akun untuk baris yang belum punya; hasilnya CSV username + tautan aktivasi (7 hari). */
+    public function generate(Request $r)
     {
         $type = $this->type($r);
-        $school = School::findOrFail(Tenant::id());
         $out = [['nomor_induk', 'nama', 'username', 'tautan_aktivasi']];
+        $guardians = app(GuardianService::class);
 
         foreach (SchoolPerson::where('type', $type)->whereNull('member_id')->limit(200)->get() as $p) {
-            [$user, $member, $new] = DB::transaction(function () use ($p, $type, $school) {
-                $user = $p->email ? User::where('email', $p->email)->first() : null;
-                $new = ! $user;
-                if ($new) {
-                    $base = Str::limit(Str::slug($type === 'student' ? $p->identifier : $p->name, '.'), 20, '').'.'.$school->code;
-                    for ($name = $base, $i = 1; User::where('username', $name)->exists(); $i++) $name = $base.$i;
-                    $user = new User(['name' => $p->name, 'username' => $name, 'email' => $p->email ?: "{$name}@akun.invalid", 'password' => Hash::make(Str::random(40))]);
-                    $user->status = 'invited';
-                    $user->save();
-                }
-                $member = SchoolMember::where('school_id', $school->id)->where('user_id', $user->id)->where('role', $type)->first()
-                    ?? $school->members()->create(['user_id' => $user->id, 'role' => $type, 'nis' => $type === 'student' ? $p->identifier : null]);
-                $p->update(['member_id' => $member->id]);
-                return [$user, $member, $new];
-            });
-
-            $link = $new ? route('activation.show', ['token' => Password::broker('invitations')->createToken($user), 'email' => $user->email]) : 'sudah punya akun';
+            [$user, , $new] = $this->people->generateAccount($p);
+            $link = $new
+                ? route('activation.show', ['token' => \Illuminate\Support\Facades\Password::broker('invitations')->createToken($user), 'email' => $user->email])
+                : 'sudah punya akun';
             $out[] = [$p->identifier, $p->name, $user->username, $link];
 
             // relasi wali dibuat berstatus pending; admin tetap harus memverifikasi
             if ($type === 'parent' && ($nis = $p->data['nis_anak'] ?? null)) {
-                $child = SchoolMember::where('school_id', $school->id)->where('role', 'student')->where('nis', $nis)->first();
+                $child = SchoolMember::where('school_id', Tenant::id())->where('role', 'student')->where('nis', $nis)->first();
                 if ($child) {
-                    try { $guardians->link($child->id, $member->id, 'wali'); } catch (ValidationException) {}
+                    try {
+                        $guardians->link($child->id, $p->fresh()->member_id, 'wali');
+                    } catch (ValidationException) {
+                    }
                 }
             }
         }
+
         AuditLogger::record('masterdata.accounts_generated', null, ['type' => $type, 'count' => count($out) - 1]);
-        return $this->csv("akun-{$type}.csv", $out);
+
+        return $this->sheets->download("akun-{$type}", array_map(fn ($row) => array_combine(['nomor_induk', 'nama', 'username', 'tautan_aktivasi'], $row), $out));
     }
 
     public function storeClassName(Request $r)
@@ -161,6 +351,7 @@ class MasterDataController extends Controller
             'name' => ['required', 'max:50', Rule::unique('class_names', 'name')->where('school_id', Tenant::id())],
             'grade' => ['required', 'max:10'],
         ]));
+
         return back()->with('status', 'Nama kelas disimpan.');
     }
 
@@ -169,6 +360,7 @@ class MasterDataController extends Controller
         $d = $r->validate(['class_name_id' => ['required', 'integer'], 'year_name' => ['required', 'regex:/^\d{4}\/\d{4}$/']]);
         $c = ClassName::findOrFail($d['class_name_id']);
         $service->createClassroom(['year_name' => $d['year_name'], 'name' => $c->name, 'grade' => $c->grade]);
+
         return back()->with('status', 'Kelas dibuat.');
     }
 }
