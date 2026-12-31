@@ -12,6 +12,9 @@ class SchoolPerson extends Model
     public const TYPES = ['student', 'parent', 'teacher', 'employee'];
     public const STATUSES = ['aktif', 'nonaktif', 'lulus', 'keluar', 'pindah'];
 
+    /** Fase 2 — status khusus pada sumber yang sudah masuk arsip terpusat. */
+    public const ARCHIVED_STATUS = 'diarsipkan';
+
     protected $table = 'school_people';
     protected $fillable = ['type', 'identifier', 'name', 'email', 'data', 'member_id', 'status'];
     protected $attributes = ['status' => 'aktif'];

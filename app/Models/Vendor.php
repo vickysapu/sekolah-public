@@ -12,6 +12,9 @@ class Vendor extends Model
 
     public const STATUSES = ['aktif', 'nonaktif'];
 
+    /** Fase 2 — vendor yang sudah diarsipkan tidak muncul di daftar aktif. */
+    public const ARCHIVED_STATUS = 'diarsipkan';
+
     protected $fillable = [
         'code', 'name', 'npwp', 'category', 'contact_person',
         'email', 'phone', 'address', 'bank_account', 'status', 'data',
